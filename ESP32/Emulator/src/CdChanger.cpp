@@ -502,6 +502,7 @@ static void endSeekScan() {
     needDisplayUpdate = true;
     syncAudioToDisplayClock();
     audioSetInfoSquelch(false);
+    audioSetSeekCue(false);
     audioSetSeekMute(false);
 }
 
@@ -515,12 +516,14 @@ void seek(int deltaSec) {
     seekAnchorSec = (uint32_t)playMinutes * 60 + playSeconds;
     seekScanDir   = dir;
     seekScanStart = now;
-    lastAudioSeek = now;
+    lastAudioSeek = 0;  // od razu dociagnij dekoder w serviceSeekRepeat
 
     if (cdState != MechState::Seeking) {
         enterState(MechState::Seeking);
         audioSetInfoSquelch(true);
-        audioSetSeekMute(true);
+        // Kaseta: slychac fragmenty przy skokach, ciszej (nie mute).
+        audioSetSeekMute(false);
+        audioSetSeekCue(true);
     }
 
     // Natychmiast przesun licznik o pierwsza sekunde, aby ekran zareagowal bez zwloki
@@ -574,8 +577,10 @@ void serviceSeekRepeat(unsigned long now) {
     }
     setPlayPosition((uint32_t)target);
 
-    // Audio pozostaje wyciszone podczas trzymania klawisza (brak szarpania i trzaskow).
-    // Pojedynczy, czysty skok nastapi w endSeekScan() po puszczeniu klawisza.
+    // Co SEEK_AUDIO_MS skok dekodera → slyszalne „przewijanie jak kaseta”.
+    if (lastAudioSeek == 0 || (now - lastAudioSeek) >= SEEK_AUDIO_MS) {
+        syncAudioToDisplayClock();
+    }
 }
 
 void stopSeekScan() {
@@ -666,6 +671,8 @@ void sleep() {
     alreadyAsleep = true;
 
     seekScanDir = 0;
+    audioSetSeekCue(false);
+    audioSetSeekMute(false);
     audioSetInfoSquelch(false);
     if (audioIsPlaying()) {
         resumeSecOnBoot = audioGetCurrentTimeSec();

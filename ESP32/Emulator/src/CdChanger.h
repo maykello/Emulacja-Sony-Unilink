@@ -71,7 +71,7 @@ void serviceMediaMount();
 
 // Skanowanie przewijaniem (FF/REW).
 // Przesuwa pozycje plynnie (z przyspieszeniem wg czasu trzymania klawisza) i
-// co SEEK_AUDIO_MS dociaga dekoder MP3, dajac slyszalne cue.
+// co SEEK_AUDIO_MS dociaga dekoder MP3 (cue, bez mute) — slychac jak kasete.
 void serviceSeekRepeat(unsigned long now);
 
 // Zatrzymaj skanowanie przewijania — PUSZCZENIE klawisza FF/REW, sygnalizowane

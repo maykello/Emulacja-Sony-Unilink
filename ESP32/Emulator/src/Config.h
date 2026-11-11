@@ -19,6 +19,10 @@ constexpr uint8_t PIN_BUS_ON      = 4;   // zasilanie magistrali (HIGH = radio w
 constexpr uint8_t PIN_CLOCK       = 5;   // zegar magistrali (przerwanie)
 constexpr uint8_t PIN_DATA        = 6;   // linia danych (dwukierunkowa)
 constexpr uint8_t PIN_POWER_LATCH = 9;   // podtrzymanie przetwornicy (HIGH = wlaczone)
+// Wbudowany WS2812 na DevKitach ESP32-S3 (nieuzywany w projekcie). Gasimy oba
+// typowe piny: 48 (DevKitC-1 v1.1 / N16R8) i 38 (starsze DevKitC-1).
+constexpr uint8_t PIN_RGB_LED_A   = 48;
+constexpr uint8_t PIN_RGB_LED_B   = 38;
 
 // --- WARSTWA FIZYCZNA ---
 // Linia DATA jest aktywna stanem niskim: logiczna 1 = poziom dominujacy = LOW na
@@ -124,7 +128,8 @@ constexpr unsigned long SCAN_PHASE2_MS   = 5000;
 constexpr uint32_t      SCAN_RATE1       = 3;      // x3 na poczatku
 constexpr uint32_t      SCAN_RATE2       = 8;      // x8 po 2s
 constexpr uint32_t      SCAN_RATE3       = 16;     // x16 po 5s
-constexpr unsigned long SEEK_AUDIO_MS    = 1200;   // co ile skok dekodera (slyszalne cue)
+constexpr unsigned long SEEK_AUDIO_MS    = 300;    // co ile skok dekodera (slyszalne fragmenty przy FF/REW)
+constexpr uint8_t       SEEK_CUE_VOLUME_DROP = 5;  // o ile stopni (z 21) ciszej podczas FF/REW
 constexpr unsigned long SEEK_SCAN_MAX_MS = 30000;  // gdyby 08 00 nie doszlo
 
 // --- CD-TEXT ---

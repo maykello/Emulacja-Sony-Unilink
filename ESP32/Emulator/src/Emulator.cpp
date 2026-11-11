@@ -71,6 +71,17 @@ static void powerOff()
     busOffSinceMs = 0;
 }
 
+static void rgbLedForceOff()
+{
+    // Emulator nie uzywa RGB — gasimy WS2812, zeby nie swiecil od bootu / szumu na DIN.
+    neopixelWrite(PIN_RGB_LED_A, 0, 0, 0);
+    neopixelWrite(PIN_RGB_LED_B, 0, 0, 0);
+    pinMode(PIN_RGB_LED_A, OUTPUT);
+    digitalWrite(PIN_RGB_LED_A, LOW);
+    pinMode(PIN_RGB_LED_B, OUTPUT);
+    digitalWrite(PIN_RGB_LED_B, LOW);
+}
+
 void setup()
 {
     // Linie magistrali od pierwszej chwili w stanie wysokiej impedancji.
@@ -81,6 +92,8 @@ void setup()
     pinMode(PIN_POWER_LATCH, OUTPUT);
     digitalWrite(PIN_POWER_LATCH, HIGH);
     powerLatchActive = true;
+
+    rgbLedForceOff();
 
     Serial.begin(921600);
     Serial.println("--- Sony Unilink: emulator zmieniarki CD + audio z USB ---");

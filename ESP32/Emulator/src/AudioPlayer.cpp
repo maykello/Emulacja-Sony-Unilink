@@ -430,6 +430,11 @@ static bool findTrackPath(uint8_t disc, uint8_t track, char* outPath, size_t pat
 }
 
 static volatile bool s_seekMuted = false;
+static volatile bool s_seekCue   = false;   // FF/REW: slyszalne fragmenty, ciszej
+
+void audioSetSeekCue(bool on) {
+    s_seekCue = on;
+}
 
 void audioSetMute(bool mute) {
     digitalWrite(I2S_XSMT_PIN, mute ? LOW : HIGH);
@@ -456,6 +461,7 @@ static void audioTaskFunc(void *param) {
     bool dacUnmuted = false;
     uint32_t pendingResumeSec = 0;
     unsigned long resumeIssuedMs = 0;
+    bool cueApplied = false;
     constexpr unsigned long RESUME_GIVE_UP_MS = 5000;
     
     for (;;) {
@@ -514,11 +520,15 @@ static void audioTaskFunc(void *param) {
             pendingResumeSec = 0;
             s_resumeTargetSec = 0;
         }
-        if (volRequestPending) {
+        const bool cue = s_seekCue;
+        if (volRequestPending || cue != cueApplied) {
             volRequestPending = false;
-            uint8_t v = volRequestValue;
+            cueApplied = cue;
+            const uint8_t v = volRequestValue;
+            const uint8_t applied = (cue && v > SEEK_CUE_VOLUME_DROP) ? (uint8_t)(v - SEEK_CUE_VOLUME_DROP)
+                                  : (cue ? 1 : v);
             if (audioMutex) xSemaphoreTake(audioMutex, portMAX_DELAY);
-            audio.setVolume(v);
+            audio.setVolume(applied);
             if (audioMutex) xSemaphoreGive(audioMutex);
         }
         if (seekTargetPending) {
@@ -530,11 +540,9 @@ static void audioTaskFunc(void *param) {
                 if (audioMutex) xSemaphoreTake(audioMutex, portMAX_DELAY);
                 uint32_t dur = audio.getAudioFileDuration();
                 if (dur > 1 && target >= dur) target = dur - 1;
-                int cur = (int)audio.getAudioCurrentTime();
-                int d   = (int)target - cur;
-                if (d != 0) {
-                    audio.setTimeOffset(d);
-                }
+                // Bezwzglednie: setTimeOffset liczy od pozycji odczytu pliku, ktora
+                // przez bufor wyprzedza odtwarzanie, i laduje za daleko.
+                audio.setAudioPlayPosition((uint16_t)target);
                 if (audioMutex) xSemaphoreGive(audioMutex);
             }
         } else if (seekRequestPending) {

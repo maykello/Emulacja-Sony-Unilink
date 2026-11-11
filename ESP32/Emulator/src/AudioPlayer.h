@@ -99,6 +99,9 @@ void audioSetVolume(uint8_t vol);
 // true = wycisz (LOW), false = odcisz (HIGH).
 void audioSetMute(bool mute);
 void audioSetSeekMute(bool mute);
+// Tryb FF/REW: glosnosc obnizona o SEEK_CUE_VOLUME_DROP, slychac fragmenty
+// odgrywane po kolejnych skokach (audioSeekToSec).
+void audioSetSeekCue(bool on);
 void audioRefreshIndexFreeClusters();
 bool audioIsBusyChangingTrack();
 

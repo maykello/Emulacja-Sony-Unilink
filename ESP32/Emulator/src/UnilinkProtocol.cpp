@@ -417,18 +417,22 @@ void enqueueTextName(uint8_t cmd1, const char* rawName, uint8_t d8)
 
 void enqueueDiscIndicator(uint8_t disc)
 {
+    // Pelna nazwa plyty w tym samym formacie co D2 (segmenty 6+6, first/last).
+    // Wczesniej szlo tylko 6 znakow jako pojedynczy segment „last” — radio
+    // przyjmowalo TRACK (D2), a DISC/CD (DA) zostawialo puste albo „TRACK”.
     char raw[64];
     discTextFor(disc, raw, sizeof(raw));
     char sane[64];
     CdText::sanitizeAscii(raw, sane, sizeof(sane));
-    uint8_t slots[TEXT_SLOTS];
     if (sane[0] == '\0') {
-        for (int i = 0; i < TEXT_SLOTS; ++i) slots[i] = 0x00;
+        // OEM bez CD-TEXT: pusta DA z flagami 02 00 (jak sniff CDX-M670).
+        uint8_t slots[TEXT_SLOTS] = {};
         slots[6] = 0x02;
-    } else {
-        buildTextSegment(sane, 0, true, slots);
+        slots[7] = 0x00;
+        enqueueTextFrame(0xDA, slots, (uint8_t)(disc & 0x0F));
+        return;
     }
-    enqueueTextFrame(0xDA, slots, (uint8_t)(disc & 0x0F));
+    enqueueTextName(0xDA, sane, (uint8_t)(disc & 0x0F));
 }
 
 bool textQueued() { return s_txQueue.countPriority(Tx::PRIO_CD_TEXT) > 0; }
