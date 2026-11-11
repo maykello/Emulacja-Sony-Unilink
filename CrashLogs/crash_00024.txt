@@ -1,0 +1,195 @@
+===== CRASH LOG =====
+Reason:    BUS_ON LOST (bez 87 OFF)
+Uptime:    488725 ms
+ESP Reset: POWERON
+File:      /CrashLogs/crash_00024.txt
+=====================
+
+===== BUS FRAMES (last 128) =====
+[-16161ms] BREAK   
+[-16149ms] RX       18 10 01 15 3E 00
+[-16149ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-16122ms] RX       31 10 01 13 55 00
+[-16122ms] TX       70 31 90 30 61 25 F2 53 4A 15 00
+[-16032ms] RX       18 10 01 11 3A 00
+[-15424ms] RX       3B 10 01 12 5E 00
+[-15413ms] RX       10 3B 00 C0 0B 00
+[-15157ms] BREAK   
+[-15146ms] RX       18 10 01 15 3E 00
+[-15146ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-15119ms] RX       31 10 01 13 55 00
+[-15119ms] TX       70 31 90 30 61 25 F2 54 4A 16 00
+[-14805ms] RX       71 10 01 12 94 00
+[-14794ms] RX       10 71 00 00 81 00
+[-14176ms] RX       31 10 01 12 54 00
+[-14176ms] TX       10 31 00 00 41 00
+[-14133ms] BREAK   
+[-14122ms] RX       18 10 01 15 3E 00
+[-14122ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-14095ms] RX       31 10 01 13 55 00
+[-14095ms] TX       70 31 90 30 61 25 F2 55 4A 17 00
+[-13557ms] RX       18 10 01 11 3A 00
+[-13152ms] BREAK   
+[-13141ms] RX       18 10 01 15 3E 00
+[-13141ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-13114ms] RX       31 10 01 13 55 00
+[-13114ms] TX       70 31 90 30 61 25 F2 56 4A 18 00
+[-12959ms] RX       3B 10 01 12 5E 00
+[-12948ms] RX       10 3B 00 C0 0B 00
+[-12330ms] RX       71 10 01 12 94 00
+[-12319ms] RX       10 71 00 00 81 00
+[-12160ms] BREAK   
+[-12148ms] RX       18 10 01 15 3E 00
+[-12148ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-12121ms] RX       31 10 01 13 55 00
+[-12121ms] TX       70 31 90 30 61 25 F2 57 4A 19 00
+[-11711ms] RX       31 10 01 12 54 00
+[-11711ms] TX       10 31 00 00 41 00
+[-11157ms] BREAK   
+[-11146ms] RX       18 10 01 15 3E 00
+[-11146ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-11119ms] RX       31 10 01 13 55 00
+[-11119ms] TX       70 31 90 30 61 25 F2 58 4A 1A 00
+[-11092ms] RX       18 10 01 11 3A 00
+[-10484ms] RX       3B 10 01 12 5E 00
+[-10473ms] RX       10 3B 00 C0 0B 00
+[-10154ms] BREAK   
+[-10143ms] RX       18 10 01 15 3E 00
+[-10143ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-10116ms] RX       31 10 01 13 55 00
+[-10116ms] TX       70 31 90 30 61 25 F2 59 4A 1B 00
+[- 9865ms] RX       71 10 01 12 94 00
+[- 9854ms] RX       10 71 00 00 81 00
+[- 9252ms] RX       31 10 01 12 54 00
+[- 9252ms] TX       10 31 00 00 41 00
+[- 9162ms] BREAK   
+[- 9151ms] RX       18 10 01 15 3E 00
+[- 9151ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 9124ms] RX       31 10 01 13 55 00
+[- 9124ms] TX       70 31 90 30 61 25 F3 00 4A C3 00
+[- 8633ms] RX       18 10 01 11 3A 00
+[- 8165ms] BREAK   
+[- 8153ms] RX       18 10 01 15 3E 00
+[- 8153ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 8126ms] RX       31 10 01 13 55 00
+[- 8126ms] TX       70 31 90 30 61 25 F3 01 4A C4 00
+[- 8020ms] RX       3B 10 01 12 5E 00
+[- 8009ms] RX       10 3B 00 C0 0B 00
+[- 7407ms] RX       71 10 01 12 94 00
+[- 7396ms] RX       10 71 00 00 81 00
+[- 7156ms] BREAK   
+[- 7145ms] RX       18 10 01 15 3E 00
+[- 7145ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7118ms] RX       31 10 01 13 55 00
+[- 7118ms] TX       70 31 90 30 61 25 F3 02 4A C5 00
+[- 7091ms] RX       31 14 01 13 59 00
+[- 7091ms] TX       70 31 90 30 61 25 F3 02 4A C5 00
+[- 6777ms] RX       31 10 01 12 54 00
+[- 6777ms] TX       10 31 00 00 41 00
+[- 6159ms] BREAK   
+[- 6148ms] RX       18 10 01 15 3E 00
+[- 6148ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 6121ms] RX       31 10 01 13 55 00
+[- 6121ms] TX       70 31 90 30 61 25 F3 03 4A C6 00
+[- 6094ms] RX       18 10 01 11 3A 00
+[- 5486ms] RX       3B 10 01 12 5E 00
+[- 5475ms] RX       10 3B 00 C0 0B 00
+[- 5156ms] BREAK   
+[- 5145ms] RX       18 10 01 15 3E 00
+[- 5145ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 5118ms] RX       31 10 01 13 55 00
+[- 5118ms] TX       70 31 90 30 61 25 F3 04 4A C7 00
+[- 4867ms] RX       71 10 01 12 94 00
+[- 4856ms] RX       10 71 00 00 81 00
+[- 4238ms] RX       31 10 01 12 54 00
+[- 4238ms] TX       10 31 00 00 41 00
+[- 4164ms] BREAK   
+[- 4152ms] RX       18 10 01 15 3E 00
+[- 4152ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 4125ms] RX       31 10 01 13 55 00
+[- 4125ms] TX       70 31 90 30 61 25 F3 05 4A C8 00
+[- 3619ms] RX       18 10 01 11 3A 00
+[- 3166ms] BREAK   
+[- 3155ms] RX       18 10 01 15 3E 00
+[- 3155ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 3128ms] RX       31 10 01 13 55 00
+[- 3128ms] TX       70 31 90 30 61 25 F3 06 4A C9 00
+[- 3005ms] RX       3B 10 01 12 5E 00
+[- 2994ms] RX       10 3B 00 C0 0B 00
+[- 2376ms] RX       71 10 01 12 94 00
+[- 2365ms] RX       10 71 00 00 81 00
+[- 2158ms] BREAK   
+[- 2147ms] RX       18 10 01 15 3E 00
+[- 2147ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 2120ms] RX       31 10 01 13 55 00
+[- 2120ms] TX       70 31 90 30 61 25 F3 07 4A CA 00
+[- 1757ms] RX       31 10 01 12 54 00
+[- 1757ms] TX       10 31 00 00 41 00
+[- 1414ms] FLASH   
+[- 1410ms] FLEND   
+[- 1156ms] BREAK   
+[- 1145ms] RX       18 10 01 15 3E 00
+[- 1145ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 1118ms] RX       31 10 01 13 55 00
+[- 1118ms] TX       70 31 90 30 61 25 F3 08 4A CB 00
+[- 1091ms] RX       18 10 01 11 3A 00
+[-  503ms] BUSOF   
+=====================================
+
+===== TEXT LOG (last ~8192 bytes) =====
+late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:34 q=0
+[NVS] Zapamietano: CD4 TR25, sekunda=95
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:36 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:38 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:40 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:42 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:44 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=3/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:46 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:48 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=1 ovf=0 | 0x31 st=0x00 CD4 TR25 01:50 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:52 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:54 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=3 brk=2/0/0 late=0 abort=0 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:56 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 01:58 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=4/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:00 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:02 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:04 q=0
+[NVS] Zapamietano: CD4 TR25, sekunda=125
+[STAT] rx=9 ping=2 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=8/0 short=1 ovf=0 | 0x31 st=0x00 CD4 TR25 02:06 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=5/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:08 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:10 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:12 q=0
+[STAT] rx=7 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=1 cut=0 fix=1 lost=1/0 lat=32/1 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:14 q=0
+[STAT] rx=10 ping=1 p15=3 claim=3 grant=2 brk=3/0/0 late=0 abort=1 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:16 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=5/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:18 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:20 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=4/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:22 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:24 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:26 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=8/0 short=1 ovf=0 | 0x31 st=0x00 CD4 TR25 02:28 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=1 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:30 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:32 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=1 bad=0 glitch=0 spike=1 cut=0 fix=0 lost=0/0 lat=24/0 short=2 ovf=0 | 0x31 st=0x00 CD4 TR25 02:34 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:36 q=0
+[NVS] Zapamietano: CD4 TR25, sekunda=156
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:38 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:40 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=8/0 short=1 ovf=0 | 0x31 st=0x00 CD4 TR25 02:42 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:44 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=1 cut=0 fix=0 lost=0/0 lat=19/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:46 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:48 q=0
+[STAT] rx=11 ping=1 p15=3 claim=3 grant=2 brk=3/0/0 late=0 abort=1 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=8/0 short=1 ovf=0 | 0x31 st=0x00 CD4 TR25 02:50 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=4/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:52 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:54 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:56 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 02:58 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 03:00 q=0
+[STAT] rx=11 ping=1 p15=2 claim=2 grant=3 brk=2/0/0 late=0 abort=1 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 03:02 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=3/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 03:04 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=1 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=1 ovf=0 | 0x31 st=0x00 CD4 TR25 03:06 q=0
+[NVS] Zapamietano: CD4 TR25, sekunda=186
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR25 03:08 q=0
+=== BUS_ON = 0 (sesja zachowana) ===
+>> BUS_ON zniknal bez zapowiedzi wylaczenia radia (87 OFF)
+
+=====================================

@@ -1,0 +1,241 @@
+===== CRASH LOG =====
+Reason:    BUS_ON LOST (bez 87 OFF)
+Uptime:    54342 ms
+ESP Reset: POWERON
+File:      /CrashLogs/crash_00021.txt
+=====================
+
+===== BUS FRAMES (last 128) =====
+[-15640ms] BREAK   
+[-15628ms] RX       18 10 01 15 3E 00
+[-15628ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-15601ms] RX       31 10 01 13 55 00
+[-15601ms] TX       70 31 90 30 61 F5 F1 07 5A A8 00
+[-15127ms] RX       31 10 01 12 54 00
+[-15127ms] TX       10 31 00 00 41 00
+[-14637ms] BREAK   
+[-14626ms] RX       18 10 01 15 3E 00
+[-14626ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-14599ms] RX       31 10 01 13 55 00
+[-14599ms] TX       70 31 90 30 61 F5 F1 08 5A A9 00
+[-14508ms] RX       18 10 01 11 3A 00
+[-14422ms] RX       70 C1 91 F1 B3 11 00 01 C0 85 00
+[-13910ms] RX       3B 10 01 12 5E 00
+[-13899ms] RX       10 3B 00 C0 0B 00
+[-13644ms] BREAK   
+[-13633ms] RX       18 10 01 15 3E 00
+[-13633ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-13606ms] RX       31 10 01 13 55 00
+[-13606ms] TX       70 31 90 30 61 F5 F1 09 5A AA 00
+[-13291ms] RX       71 10 01 12 94 00
+[-13280ms] RX       10 71 00 00 81 00
+[-12679ms] RX       31 10 01 12 54 00
+[-12678ms] TX       10 31 00 00 41 00
+[-12636ms] BREAK   
+[-12625ms] RX       18 10 01 15 3E 00
+[-12625ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-12598ms] RX       31 10 01 13 55 00
+[-12598ms] TX       70 31 90 30 61 F5 F1 10 5A B1 00
+[-12060ms] RX       18 10 01 11 3A 00
+[-11639ms] BREAK   
+[-11627ms] RX       18 10 01 15 3E 00
+[-11627ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-11600ms] RX       31 10 01 13 55 00
+[-11600ms] TX       70 31 90 30 61 F5 F1 11 5A B2 00
+[-11446ms] RX       3B 10 01 12 5E 00
+[-11435ms] RX       10 3B 00 C0 0B 00
+[-10833ms] RX       71 10 01 12 94 00
+[-10822ms] RX       10 71 00 00 81 00
+[-10646ms] BREAK   
+[-10635ms] RX       18 10 01 15 3E 00
+[-10635ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-10608ms] RX       31 10 01 13 55 00
+[-10608ms] TX       70 31 90 30 61 F5 F1 12 5A B3 00
+[-10581ms] RX       31 14 01 13 59 00
+[-10581ms] TX       70 31 90 30 61 F5 F1 12 5A B3 00
+[-10203ms] RX       31 10 01 12 54 00
+[-10203ms] TX       10 31 00 00 41 00
+[- 9842ms] FLASH   
+[- 9838ms] FLEND   
+[- 9649ms] BREAK   
+[- 9638ms] RX       18 10 01 15 3E 00
+[- 9638ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 9611ms] RX       31 10 01 13 55 00
+[- 9611ms] TX       70 31 90 30 61 F5 F1 13 5A B4 00
+[- 9584ms] RX       18 10 01 11 3A 00
+[- 8976ms] RX       3B 10 01 12 5E 00
+[- 8965ms] RX       10 3B 00 C0 0B 00
+[- 8646ms] BREAK   
+[- 8635ms] RX       18 10 01 15 3E 00
+[- 8635ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 8608ms] RX       31 10 01 13 55 00
+[- 8608ms] TX       70 31 90 30 61 F5 F1 14 5A B5 00
+[- 8357ms] RX       71 10 01 12 94 00
+[- 8346ms] RX       10 71 00 00 81 00
+[- 7728ms] RX       31 10 01 12 54 00
+[- 7728ms] TX       10 31 00 00 41 00
+[- 7622ms] BREAK   
+[- 7610ms] RX       18 10 01 15 3E 00
+[- 7610ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7583ms] RX       31 10 01 13 55 00
+[- 7583ms] TX       70 31 90 30 61 F5 F1 15 5A B6 00
+[- 7109ms] RX       18 10 01 11 3A 00
+[- 6640ms] BREAK   
+[- 6629ms] RX       18 10 01 15 3E 00
+[- 6629ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 6602ms] RX       31 10 01 13 55 00
+[- 6602ms] TX       70 31 90 30 61 F5 F1 16 5A B7 00
+[- 6495ms] RX       3B 10 01 12 5E 00
+[- 6484ms] RX       10 3B 00 C0 0B 00
+[- 5882ms] RX       71 10 01 12 94 00
+[- 5871ms] RX       10 71 00 00 81 00
+[- 5648ms] BREAK   
+[- 5637ms] RX       18 10 01 15 3E 00
+[- 5637ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 5610ms] RX       31 10 01 13 55 00
+[- 5610ms] TX       70 31 90 30 61 F5 F1 17 5A B8 00
+[- 5263ms] RX       31 10 01 12 54 00
+[- 5263ms] TX       10 31 00 00 41 00
+[- 4646ms] BREAK   
+[- 4635ms] RX       18 10 01 15 3E 00
+[- 4635ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 4608ms] RX       31 10 01 13 55 00
+[- 4608ms] TX       70 31 90 30 61 F5 F1 18 5A B9 00
+[- 4581ms] RX       18 10 01 11 3A 00
+[- 3973ms] RX       3B 10 01 12 5E 00
+[- 3962ms] RX       10 3B 00 C0 0B 00
+[- 3642ms] BREAK   
+[- 3631ms] RX       18 10 01 15 3E 00
+[- 3631ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 3604ms] RX       31 10 01 13 55 00
+[- 3604ms] TX       70 31 90 30 61 F5 F1 19 5A BA 00
+[- 3354ms] RX       71 10 01 12 94 00
+[- 3343ms] RX       10 71 00 00 81 00
+[- 2725ms] RX       31 10 01 12 54 00
+[- 2725ms] TX       10 31 00 00 41 00
+[- 2650ms] BREAK   
+[- 2639ms] RX       18 10 01 15 3E 00
+[- 2639ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 2612ms] RX       31 10 01 13 55 00
+[- 2612ms] TX       70 31 90 30 61 F5 F1 20 5A C1 00
+[- 2106ms] RX       18 10 01 11 3A 00
+[- 1637ms] BREAK   
+[- 1626ms] RX       18 10 01 15 3E 00
+[- 1626ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 1599ms] RX       31 10 01 13 55 00
+[- 1599ms] TX       70 31 90 30 61 F5 F1 21 5A C2 00
+[- 1492ms] RX       3B 10 01 12 5E 00
+[- 1481ms] RX       10 3B 00 C0 0B 00
+[-  879ms] RX       71 10 01 12 94 00
+[-  868ms] RX       10 71 00 00 81 00
+[-  645ms] BREAK   
+[-  633ms] RX       18 10 01 15 3E 00
+[-  633ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-  607ms] RX       31 10 01 13 55 00
+[-  607ms] TX       70 31 90 30 61 F5 F1 22 5A C3 00
+[-  500ms] BUSOF   
+=====================================
+
+===== TEXT LOG (last ~8192 bytes) =====
+ Of Italo] nazwa="Best Of Italo": 86 track(ów)
+[Audio-Index] CD09 [CD09.POLSKIE] nazwa="POLSKIE": 99 track(ów)
+[Audio-Index] CD10 [CD10.POLSKIE BC] nazwa="POLSKIE BC": 99 track(ów)
+[Audio-Index] CD11 [CD11.POLSKIE CG] nazwa="POLSKIE CG": 99 track(ów)
+[Audio-Index] CD12 [CD12.POLSKIE GK] nazwa="POLSKIE GK": 99 track(ów)
+[Audio-Index] CD13 [CD13.POLSKIE KS] nazwa="POLSKIE KS": 99 track(ów)
+[Audio-Index] CD14 [CD14.POLSKIE SZ] nazwa="POLSKIE SZ": 88 track(ów)
+[Audio] Głośność: 18/21 (zlecone)
+=== BUS_ON = 1 ===
+>> ANYONE?: zglaszam zmieniarke (10 30 8C)
+>> Adres 0x31 (appoint), maska 0x04 -> zakolejkowano rejestracje 0x30
+[STAT] rx=33 ping=0 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=5/0 short=0 ovf=0 | 0x31 st=0x80 CD5 TR5 00:00 q=1
+>> Radio wlaczone (87 2B)
+>> Radio wlaczone (87 6B)
+>> Radio wlaczone (87 EB)
+>> [0xF0] Radio wybralo zmieniarke -> start odtwarzania!
+>> PLAY command received!
+>> PLAY (juz gram — ignoruje, nie restartuje utworu)
+[Audio] Async connecttoFS("/CD05.MIKE OLDFIELD/03. MIKE OLDFIELD - Five Miles Out.mp3") = OK
+[Audio] ▶ Odtwarzam: /CD05.MIKE OLDFIELD/03. MIKE OLDFIELD - Five Miles Out.mp3 (rozpoczęto dekodowanie)
+>>> 40 -> 20 (ChangedCd)
+[Audio] Wznowiono pozycję odtwarzania od: 42 s (po 437 ms)
+[Audio] DAC XSMT (GPIO 16) -> HIGH (Odciszono)
+>>> 20 -> 00 (Playing!)
+[Audio-info] VBR recognized, audioFileDuration is estimated
+>> CD-TEXT: CD5 TR5 plyta="MIKE OLDFIELD" utwor="03. MIKE OLDFIELD - Five Miles Out"
+>> Radio: stop odtwarzania (radio wybralo inne zrodlo (F0))
+[Audio] ⏹ Zatrzymano (zlecone).
+[Audio] DAC XSMT (GPIO 16) -> LOW (Wyciszono)
+[Audio-info] Closing audio file
+[STAT] rx=77 ping=0 p15=7 claim=6 grant=8 brk=5/0/0 late=0 abort=2 bad=3 glitch=2 spike=4 cut=1 fix=1 lost=2/0 lat=27/0 short=6 ovf=0 | 0x31 st=0x80 CD5 TR5 00:40 q=0
+>> [0xF0] Radio wybralo zmieniarke -> start odtwarzania!
+>> PLAY command received!
+>> PLAY (juz gram — ignoruje, nie restartuje utworu)
+[Audio] Async connecttoFS("/CD05.MIKE OLDFIELD/03. MIKE OLDFIELD - Five Miles Out.mp3") = OK
+[Audio] ▶ Odtwarzam: /CD05.MIKE OLDFIELD/03. MIKE OLDFIELD - Five Miles Out.mp3 (rozpoczęto dekodowanie)
+>>> 40 -> 20 (ChangedCd)
+[Audio] Wznowiono pozycję odtwarzania od: 40 s (po 437 ms)
+[NVS] Zapamietano: CD5 TR5, sekunda=40
+[Audio] DAC XSMT (GPIO 16) -> HIGH (Odciszono)
+>>> 20 -> 00 (Playing!)
+>> CD-TEXT: CD5 TR5 plyta="MIKE OLDFIELD" utwor="03. MIKE OLDFIELD - Five Miles Out"
+[Audio-info] VBR recognized, audioFileDuration is estimated
+[STAT] rx=63 ping=1 p15=12 claim=11 grant=12 brk=12/0/0 late=0 abort=2 bad=2 glitch=0 spike=3 cut=2 fix=0 lost=2/0 lat=23/0 short=2 ovf=0 | 0x31 st=0x00 CD5 TR5 00:40 q=0
+=== BUS_ON = 0 (sesja zachowana) ===
+[Audio] ⏹ Zatrzymano (zlecone).
+=== Radio wylaczone: stop audio ===
+[NVS] Zapamietano: CD5 TR5, sekunda=43
+[Audio] DAC XSMT (GPIO 16) -> LOW (Wyciszono)
+[Audio-info] Closing audio file
+[STAT] rx=14 ping=0 p15=4 claim=4 grant=4 brk=3/0/0 late=0 abort=0 bad=0 glitch=2066 spike=2 cut=0 fix=1 lost=1/0 lat=10/0 short=25840 ovf=0 | !0x31 st=0x80 CD5 TR5 00:42 q=0
+=== BUS_ON=0: zapis stanu i odciecie zasilania ===
+[Audio] Głośność: 18/21 (zlecone)
+=== BUS_ON = 1 ===
+[STAT] rx=0 ping=0 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=0 glitch=95 spike=0 cut=0 fix=0 lost=0/0 lat=0/0 short=13784 ovf=0 | !0x31 st=0x80 CD5 TR5 00:42 q=0
+>> 01 11 bez przydzialu: zglaszam sie (10 18 04 00), proba 1
+>> Radio: reset magistrali — discovery
+=== BUS_ON = 0 (sesja zachowana) ===
+[Audio] Głośność: 18/21 (zlecone)
+=== BUS_ON = 1 ===
+>> ANYONE?: zglaszam zmieniarke (10 30 8C)
+>> Adres 0x31 (appoint), maska 0x04 -> zakolejkowano rejestracje 0x30
+[STAT] rx=37 ping=0 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=22 ovf=0 | 0x31 st=0x80 CD5 TR5 00:42 q=1
+>> Radio wlaczone (87 2B)
+>> Radio wlaczone (87 6B)
+>> Radio wlaczone (87 EB)
+>> [0xF0] Radio wybralo zmieniarke -> start odtwarzania!
+>> PLAY command received!
+[STAT] rx=41 ping=0 p15=3 claim=2 grant=2 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=1 fix=0 lost=0/0 lat=6/0 short=1 ovf=0 | 0x31 st=0x40 CD5 TR5 00:43 q=0
+[Audio] Async connecttoFS("/CD05.MIKE OLDFIELD/03. MIKE OLDFIELD - Five Miles Out.mp3") = OK
+[Audio] ▶ Odtwarzam: /CD05.MIKE OLDFIELD/03. MIKE OLDFIELD - Five Miles Out.mp3 (rozpoczęto dekodowanie)
+>>> 40 -> 20 (ChangedCd)
+[Audio] Wznowiono pozycję odtwarzania od: 43 s (po 446 ms)
+[Audio] DAC XSMT (GPIO 16) -> HIGH (Odciszono)
+>>> 20 -> 00 (Playing!)
+>> CD-TEXT: CD5 TR5 plyta="MIKE OLDFIELD" utwor="03. MIKE OLDFIELD - Five Miles Out"
+[Audio-info] VBR recognized, audioFileDuration is estimated
+[STAT] rx=50 ping=1 p15=13 claim=13 grant=15 brk=13/0/0 late=0 abort=4 bad=3 glitch=4 spike=3 cut=2 fix=0 lost=2/0 lat=26/0 short=9 ovf=0 | 0x31 st=0x00 CD5 TR5 00:44 q=0
+[STAT] rx=12 ping=1 p15=2 claim=2 grant=4 brk=2/0/0 late=0 abort=0 bad=0 glitch=1 spike=1 cut=0 fix=1 lost=1/0 lat=21/0 short=3 ovf=0 | 0x31 st=0x00 CD5 TR5 00:46 q=0
+[STAT] rx=11 ping=1 p15=3 claim=3 grant=2 brk=3/0/0 late=0 abort=1 bad=0 glitch=0 spike=1 cut=0 fix=0 lost=0/0 lat=21/0 short=1 ovf=0 | 0x31 st=0x00 CD5 TR5 00:48 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 00:50 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=1 ovf=0 | 0x31 st=0x00 CD5 TR5 00:52 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=5/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 00:54 q=0
+[STAT] rx=10 ping=1 p15=3 claim=3 grant=2 brk=3/0/0 late=0 abort=1 bad=0 glitch=0 spike=1 cut=0 fix=0 lost=0/0 lat=29/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 00:56 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 00:58 q=0
+[STAT] rx=12 ping=1 p15=3 claim=3 grant=3 brk=3/0/0 late=0 abort=1 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=13/0 short=1 ovf=0 | 0x31 st=0x00 CD5 TR5 01:00 q=0
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 01:02 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=27 ovf=0 | 0x31 st=0x00 CD5 TR5 01:04 q=0
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=4/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 01:06 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=1 ovf=0 | 0x31 st=0x00 CD5 TR5 01:08 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 01:10 q=0
+[STAT] rx=10 ping=0 p15=2 claim=2 grant=3 brk=2/0/0 late=0 abort=2 bad=0 glitch=1 spike=1 cut=0 fix=0 lost=0/0 lat=26/0 short=1 ovf=0 | 0x31 st=0x00 CD5 TR5 01:12 q=0
+[NVS] Zapamietano: CD5 TR5, sekunda=71
+[STAT] rx=10 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=4/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 01:14 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=1 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=16 ovf=0 | 0x31 st=0x00 CD5 TR5 01:16 q=0
+[STAT] rx=8 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=4/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 01:18 q=0
+[STAT] rx=9 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=6/0 short=0 ovf=0 | 0x31 st=0x00 CD5 TR5 01:20 q=0
+=== BUS_ON = 0 (sesja zachowana) ===
+[STAT] rx=9 ping=0 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=1782 spike=9 cut=0 fix=0 lost=0/0 lat=5/0 short=11603 ovf=0 | !0x31 st=0x00 CD5 TR5 01:22 q=0
+>> BUS_ON zniknal bez zapowiedzi wylaczenia radia (87 OFF)
+
+=====================================

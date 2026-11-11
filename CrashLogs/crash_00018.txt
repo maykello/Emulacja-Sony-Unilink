@@ -1,0 +1,207 @@
+===== CRASH LOG =====
+Reason:    BUS_ON LOST (bez 87 OFF)
+Uptime:    24509 ms
+ESP Reset: POWERON
+File:      /CrashLogs/crash_00018.txt
+=====================
+
+===== BUS FRAMES (last 128) =====
+[- 7927ms] TX       90 31 9C 00 5D 00 00 00 48 A5 00
+[- 7879ms] BREAK   
+[- 7868ms] RX       18 10 01 15 3E 00
+[- 7868ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7841ms] RX       31 10 01 13 55 00
+[- 7841ms] TX       10 31 D5 A4 BA 93 47 53 F1 00 00 00 00 48 20 00
+[- 7788ms] BREAK   
+[- 7777ms] RX       18 10 01 15 3E 00
+[- 7777ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7750ms] RX       31 10 01 13 55 00
+[- 7750ms] TX       70 31 C0 00 61 00 00 00 00 30 72 F0 40 48 7B 00
+[- 7698ms] BREAK   
+[- 7686ms] RX       18 10 01 15 3E 00
+[- 7686ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7659ms] RX       31 10 01 13 55 00
+[- 7659ms] TX       70 31 D2 50 C3 72 69 6D 65 20 02 00 72 10 14 00
+[- 7607ms] BREAK   
+[- 7596ms] RX       18 10 01 15 3E 00
+[- 7595ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7569ms] RX       31 10 01 13 55 00
+[- 7569ms] TX       70 31 D2 74 E7 69 6D 65 20 2D 00 01 72 10 F2 00
+[- 7537ms] RX       31 10 01 12 54 00
+[- 7537ms] TX       10 31 00 00 41 00
+[- 7494ms] BREAK   
+[- 7483ms] RX       18 10 01 15 3E 00
+[- 7483ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7465ms] FLASH   
+[- 7461ms] FLEND   
+[- 7456ms] RX       31 10 01 13 55 00
+[- 7456ms] TX       70 31 DA 44 BF 6F 6B 6C 61 64 00 01 04 10 DF 00
+[- 7403ms] BREAK   
+[- 7392ms] RX       18 10 01 15 3E 00
+[- 7392ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7365ms] RX       31 10 01 13 55 00
+[- 7365ms] TX       70 31 C0 00 61 00 00 00 00 30 72 F0 40 4B 7E 00
+[- 7312ms] BREAK   
+[- 7301ms] RX       18 10 01 15 3E 00
+[- 7301ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7274ms] RX       31 10 01 13 55 00
+[- 7274ms] TX       70 31 D2 50 C3 72 69 6D 65 20 02 00 72 10 14 00
+[- 7221ms] BREAK   
+[- 7210ms] RX       18 10 01 15 3E 00
+[- 7210ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7183ms] RX       31 10 01 13 55 00
+[- 7183ms] TX       70 31 D2 74 E7 69 6D 65 20 2D 00 01 72 10 F2 00
+[- 7131ms] BREAK   
+[- 7119ms] RX       18 10 01 15 3E 00
+[- 7119ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7092ms] RX       31 10 01 13 55 00
+[- 7092ms] TX       70 31 DA 44 BF 6F 6B 6C 61 64 00 01 04 10 DF 00
+[- 7040ms] BREAK   
+[- 7029ms] RX       18 10 01 15 3E 00
+[- 7029ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 7002ms] RX       31 10 01 13 55 00
+[- 7002ms] TX       70 31 D7 00 78 00 00 00 00 00 02 00 00 1C 96 00
+[- 6949ms] BREAK   
+[- 6938ms] RX       18 10 01 15 3E 00
+[- 6938ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 6911ms] RX       31 10 01 13 55 00
+[- 6911ms] TX       70 31 C0 00 61 00 00 00 00 30 72 F0 40 4A 7D 00
+[- 6879ms] RX       18 10 01 11 3A 00
+[- 6617ms] BREAK   
+[- 6606ms] RX       18 10 01 15 3E 00
+[- 6606ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 6579ms] RX       31 10 01 13 55 00
+[- 6579ms] TX       70 31 90 30 61 72 F0 41 4A 4E 00
+[- 6431ms] RX       70 51 C0 02 83 00 00 00 04 11 F8 75 00 F2 F7 00
+[- 6404ms] RX       70 51 C1 2D AF 2D 2D 2D 2D 2D 2D 2D 00 02 EC 00
+[- 6382ms] RX       70 51 92 02 55 00 00 00 00 55 00
+[- 6269ms] RX       3B 10 01 12 5E 00
+[- 6258ms] RX       10 3B 00 C0 0B 00
+[- 5843ms] BREAK   
+[- 5832ms] RX       18 10 01 15 3E 00
+[- 5832ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 5805ms] RX       31 10 01 13 55 00
+[- 5805ms] TX       70 31 90 30 61 72 F0 42 4A 4F 00
+[- 5650ms] RX       71 10 01 12 94 00
+[- 5639ms] RX       10 71 00 00 81 00
+[- 5021ms] RX       31 10 01 12 54 00
+[- 5021ms] TX       10 31 00 00 41 00
+[- 4851ms] BREAK   
+[- 4839ms] RX       18 10 01 15 3E 00
+[- 4839ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 4812ms] RX       31 10 01 13 55 00
+[- 4812ms] TX       70 31 90 30 61 72 F0 43 4A 50 00
+[- 4402ms] RX       18 10 01 11 3A 00
+[- 3837ms] BREAK   
+[- 3826ms] RX       18 10 01 15 3E 00
+[- 3826ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 3799ms] RX       31 10 01 13 55 00
+[- 3799ms] TX       70 31 90 30 61 72 F0 44 4A 51 00
+[- 3772ms] RX       3B 10 01 12 5E 00
+[- 3761ms] RX       10 3B 00 C0 0B 00
+[- 3143ms] RX       71 10 01 12 94 00
+[- 3132ms] RX       10 71 00 00 81 00
+[- 2845ms] BREAK   
+[- 2834ms] RX       18 10 01 15 3E 00
+[- 2834ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 2807ms] RX       31 10 01 13 55 00
+[- 2807ms] TX       70 31 90 30 61 72 F0 45 4A 52 00
+[- 2759ms] RX       18 10 81 03 AC 01 90 01 01 3F 00
+[- 2742ms] RX       90 11 23 10 D4 00
+[- 2720ms] RX       77 91 90 1F B7 1C 12 21 00 06 00
+[- 2527ms] RX       31 10 01 12 54 00
+[- 2527ms] TX       10 31 00 00 41 00
+[- 2229ms] RX       70 91 90 1F B0 1A 13 21 00 FE 00
+[- 2148ms] RX       18 10 08 00 30 00
+[- 1907ms] RX       18 10 01 11 3A 00
+[- 1838ms] BREAK   
+[- 1827ms] RX       18 10 01 15 3E 00
+[- 1827ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[- 1800ms] RX       31 10 01 13 55 00
+[- 1800ms] TX       70 31 90 30 61 72 F0 46 4A 53 00
+[- 1288ms] CUT      3B 10 02 24 BC
+[- 1288ms] EDGE     30 2F 00 01 16 22
+[- 1283ms] RX       10 3B 00 C0 0B 00
+[- 1155ms] RX       18 10 81 00 A9 00 00 01 01 AB 00
+[- 1138ms] RX       18 10 0C 00 34 00
+[-  845ms] BREAK   
+[-  833ms] RX       18 10 01 15 3E 00
+[-  833ms] TX       10 18 82 04 AE 00 00 00 00 AE 00
+[-  806ms] RX       31 10 01 13 55 00
+[-  806ms] TX       70 31 90 30 61 72 F0 47 4A 54 00
+[-  779ms] RX       31 14 01 13 59 00
+[-  779ms] TX       70 31 90 30 61 72 F0 47 4A 54 00
+[-  673ms] RX       71 10 01 12 94 00
+[-  662ms] RX       10 71 00 00 81 00
+[-  500ms] BUSOF   
+=====================================
+
+===== TEXT LOG (last ~8192 bytes) =====
+--- Sony Unilink: emulator zmieniarki CD + audio z USB ---
+[NVS] Wczytano ostatni utwor: CD4 TR72, sekunda=41
+[Unilink] Adres z poprzedniej sesji: 0x31 (odpowiadam na ping, czekam na discovery)
+[Unilink] Magistrala gotowa, przerwanie zegara w IRAM, PCNT aktywny
+[Audio] Inicjalizacja...
+[Audio] setPinout(BCK=7, LRCK=15, DIN=13) = OK
+[Audio] Inicjalizacja I2S zakończona — oczekuję na pendrive.[Audio] Task dekodowania uruchomiony na rdzeniu 0
+
+[Audio] Inicjalizacja zlecona (dziala w tle).
+[Audio] Głośność: 18/21 (zlecone)
+=== BUS_ON = 1 ===
+=== BUS_ON = 0 (sesja zachowana) ===
+[Audio] Głośność: 18/21 (zlecone)
+=== BUS_ON = 1 ===
+[Audio] Pendrive podpięty — skanowanie folderów...
+[Audio] Pomyślnie wczytano indeks z wbudowanej pamięci.
+[Audio-Index] CD01 [CD01.ABBA] nazwa="ABBA": 31 track(ów)
+[Audio-Index] CD02 [CD02.DISCO 80] nazwa="DISCO 80": 61 track(ów)
+[Audio-Index] CD03 [CD03.GDB i Italia] nazwa="GDB i Italia": 61 track(ów)
+[Audio-Index] CD04 [CD04.Dokladka] nazwa="Dokladka": 93 track(ów)
+[Audio-Index] CD05 [CD05.MIKE OLDFIELD] nazwa="MIKE OLDFIELD": 25 track(ów)
+[Audio-Index] CD06 [CD06.CC BB MT] nazwa="CC BB MT": 47 track(ów)
+[Audio-Index] CD07 [CD07.For Your] nazwa="For Your": 55 track(ów)
+>>> Wykryto USB. Wznawiam zapamietana plyte: CD4 TR72
+[Audio-Index] CD08 [CD08.Best Of Italo] nazwa="Best Of Italo": 86 track(ów)
+[Audio-Index] CD09 [CD09.POLSKIE] nazwa="POLSKIE": 99 track(ów)
+[Audio-Index] CD10 [CD10.POLSKIE BC] nazwa="POLSKIE BC": 99 track(ów)
+[Audio-Index] CD11 [CD11.POLSKIE CG] nazwa="POLSKIE CG": 99 track(ów)
+[Audio-Index] CD12 [CD12.POLSKIE GK] nazwa="POLSKIE GK": 99 track(ów)
+[Audio-Index] CD13 [CD13.POLSKIE KS] nazwa="POLSKIE KS": 99 track(ów)
+[Audio-Index] CD14 [CD14.POLSKIE SZ] nazwa="POLSKIE SZ": 88 track(ów)
+>> Radio: reset magistrali — discovery
+=== BUS_ON = 0 (sesja zachowana) ===
+[Audio] Głośność: 18/21 (zlecone)
+=== BUS_ON = 1 ===
+>> ANYONE?: zglaszam zmieniarke (10 30 8C)
+>> Adres 0x31 (appoint), maska 0x04 -> zakolejkowano rejestracje 0x30
+[STAT] rx=21 ping=0 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=2 glitch=5 spike=68 cut=57 fix=0 lost=0/0 lat=6/0 short=66 ovf=0 | 0x31 st=0x80 CD4 TR72 00:00 q=1
+>> Radio wlaczone (87 2B)
+>> Radio wlaczone (87 6B)
+[STAT] rx=53 ping=0 p15=3 claim=2 grant=2 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=5/0 short=0 ovf=0 | 0x31 st=0x80 CD4 TR72 00:00 q=0
+>>> C0 -> 80 (Idle)
+[STAT] rx=4 ping=1 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x80 CD4 TR72 00:00 q=0
+[STAT] rx=4 ping=1 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=0 ovf=0 | 0x31 st=0x80 CD4 TR72 00:00 q=0
+[STAT] rx=5 ping=1 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x80 CD4 TR72 00:00 q=0
+[STAT] rx=6 ping=1 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=2/0 short=0 ovf=0 | 0x31 st=0x80 CD4 TR72 00:00 q=0
+[STAT] rx=6 ping=0 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=5/0 short=0 ovf=0 | 0x31 st=0x80 CD4 TR72 00:00 q=0
+>> Radio wlaczone (87 EB)
+>> [0xF0] Radio wybralo zmieniarke -> start odtwarzania!
+>> PLAY command received!
+>> PLAY (juz gram — ignoruje, nie restartuje utworu)
+[Audio] Async connecttoFS("/CD04.Dokladka/Prime_time_-_I_Can_t_Get_Enough.mp3") = OK
+[Audio] ▶ Odtwarzam: /CD04.Dokladka/Prime_time_-_I_Can_t_Get_Enough.mp3 (rozpoczęto dekodowanie)
+[STAT] rx=11 ping=1 p15=0 claim=0 grant=0 brk=0/0/0 late=0 abort=0 bad=1 glitch=0 spike=1 cut=1 fix=0 lost=1/0 lat=21/0 short=0 ovf=0 | 0x31 st=0x40 CD4 TR72 00:41 q=2
+[Audio] Wznowiono pozycję odtwarzania od: 41 s (po 401 ms)
+>>> 40 -> 20 (ChangedCd)
+[Audio] DAC XSMT (GPIO 16) -> HIGH (Odciszono)
+>>> 20 -> 00 (Playing!)
+>> CD-TEXT: CD4 TR72 plyta="Dokladka" utwor="Prime_time_-_I_Can_t_Get_Enough"
+[NVS] Zapamietano: CD4 TR72, sekunda=40
+[STAT] rx=47 ping=1 p15=14 claim=14 grant=14 brk=14/0/0 late=0 abort=0 bad=1 glitch=0 spike=1 cut=1 fix=0 lost=1/0 lat=16/0 short=11 ovf=0 | 0x31 st=0x00 CD4 TR72 00:41 q=0
+[STAT] rx=12 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=5/0 short=0 ovf=0 | 0x31 st=0x00 CD4 TR72 00:43 q=0
+[STAT] rx=13 ping=1 p15=2 claim=2 grant=2 brk=2/0/0 late=0 abort=0 bad=0 glitch=0 spike=0 cut=0 fix=0 lost=0/0 lat=7/0 short=1 ovf=0 | 0x31 st=0x00 CD4 TR72 00:45 q=0
+[STAT] rx=13 ping=0 p15=2 claim=2 grant=3 brk=2/0/0 late=0 abort=1 bad=1 glitch=0 spike=2 cut=1 fix=0 lost=1/0 lat=22/0 short=30 ovf=0 | 0x31 st=0x00 CD4 TR72 00:47 q=0
+=== BUS_ON = 0 (sesja zachowana) ===
+>> BUS_ON zniknal bez zapowiedzi wylaczenia radia (87 OFF)
+
+=====================================
