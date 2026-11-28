@@ -70,6 +70,7 @@ static uint16_t bulkInMps = 512;    // Max Packet Size endpointu IN
 static usb_transfer_t *xferOut = NULL;   // bufor transferu OUT (CBW)
 static usb_transfer_t *xferIn  = NULL;   // bufor transferu IN  (data + CSW)
 static SemaphoreHandle_t xferSem = NULL; // sygnalizacja zakończenia transferu
+static SemaphoreHandle_t usbIoMutex = NULL; // serializacja dostępu Core 0 / Core 1 do transferów MSC
 
 static uint32_t cbwTag = 1;              // licznik tagów CBW
 static uint32_t diskSectorCount = 0;     // liczba sektorów dysku
@@ -317,7 +318,12 @@ static DSTATUS usbDiskInit(BYTE pdrv)   { return deviceConnected ? 0 : STA_NOINI
 static DSTATUS usbDiskStatus(BYTE pdrv) { return deviceConnected ? 0 : STA_NOINIT; }
 
 static DRESULT usbDiskRead(BYTE pdrv, BYTE *buff, DWORD sector, UINT count) {
-    if (!deviceConnected) return RES_NOTRDY;
+    (void)pdrv;
+    if (usbIoMutex) xSemaphoreTake(usbIoMutex, portMAX_DELAY);
+    if (!deviceConnected) {
+        if (usbIoMutex) xSemaphoreGive(usbIoMutex);
+        return RES_NOTRDY;
+    }
     
     // Przesunięcie sektora o offset partycji (gdy dysk ma tablicę MBR)
     DWORD physSector = sector + partitionOffset;
@@ -327,17 +333,24 @@ static DRESULT usbDiskRead(BYTE pdrv, BYTE *buff, DWORD sector, UINT count) {
         UINT toRead = (count > USB_MAX_SECT_READ) ? USB_MAX_SECT_READ : count;
         if (scsiRead10(physSector, toRead, buff) != ESP_OK) {
             Serial.printf("[%s] Błąd odczytu sektora %lu\n", TAG, (unsigned long)physSector);
+            if (usbIoMutex) xSemaphoreGive(usbIoMutex);
             return RES_ERROR;
         }
         physSector += toRead;
         count      -= toRead;
         buff       += toRead * diskSectorSize;
     }
+    if (usbIoMutex) xSemaphoreGive(usbIoMutex);
     return RES_OK;
 }
 
 static DRESULT usbDiskWrite(BYTE pdrv, const BYTE *buff, DWORD sector, UINT count) {
-    if (!deviceConnected) return RES_NOTRDY;
+    (void)pdrv;
+    if (usbIoMutex) xSemaphoreTake(usbIoMutex, portMAX_DELAY);
+    if (!deviceConnected) {
+        if (usbIoMutex) xSemaphoreGive(usbIoMutex);
+        return RES_NOTRDY;
+    }
     
     DWORD physSector = sector + partitionOffset;
     
@@ -345,12 +358,14 @@ static DRESULT usbDiskWrite(BYTE pdrv, const BYTE *buff, DWORD sector, UINT coun
         UINT toWrite = (count > USB_MAX_SECT_READ) ? USB_MAX_SECT_READ : count;
         if (scsiWrite10(physSector, toWrite, buff) != ESP_OK) {
             Serial.printf("[%s] Błąd zapisu sektora %lu\n", TAG, (unsigned long)physSector);
+            if (usbIoMutex) xSemaphoreGive(usbIoMutex);
             return RES_ERROR;
         }
         physSector += toWrite;
         count      -= toWrite;
         buff       += toWrite * diskSectorSize;
     }
+    if (usbIoMutex) xSemaphoreGive(usbIoMutex);
     return RES_OK;
 }
 
@@ -417,7 +432,7 @@ static void usbMountTask(void *arg) {
 // ====================================================================
 //  CZYSZCZENIE ZASOBÓW USB (unmount i zamknięcie urządzenia)
 // ====================================================================
-static void cleanupMscDevice() {
+static void cleanupMscDeviceLocked() {
     Serial.printf("[%s] Czyszczenie zasobów USB (unmount)...\n", TAG);
     filesystemMounted = false;
     deviceConnected = false;
@@ -455,6 +470,12 @@ static void cleanupMscDevice() {
     diskSectorCount = 0;
     
     Serial.printf("[%s] Zasoby USB zwolnione (gotowy na ponowny montaż).\n", TAG);
+}
+
+static void cleanupMscDevice() {
+    if (usbIoMutex) xSemaphoreTake(usbIoMutex, portMAX_DELAY);
+    cleanupMscDeviceLocked();
+    if (usbIoMutex) xSemaphoreGive(usbIoMutex);
 }
 
 // ====================================================================
@@ -773,10 +794,11 @@ static bool configureMscDevice(uint8_t devAddr) {
 bool usbDriveInit() {
     Serial.printf("[%s] Inicjalizacja USB Host...\n", TAG);
     
-    // Semafor do synchronizacji transferów USB
+    // Semafor do synchronizacji transferów USB oraz mutex dostępu wielowątkowego
     xferSem = xSemaphoreCreateBinary();
-    if (!xferSem) {
-        Serial.printf("[%s] Nie mogę utworzyć semafora!\n", TAG);
+    usbIoMutex = xSemaphoreCreateMutex();
+    if (!xferSem || !usbIoMutex) {
+        Serial.printf("[%s] Nie mogę utworzyć semafora/mutexu!\n", TAG);
         return false;
     }
     

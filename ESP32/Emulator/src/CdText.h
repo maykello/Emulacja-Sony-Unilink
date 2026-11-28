@@ -45,7 +45,9 @@ constexpr uint8_t CMD_DISC_HIGH  = 0xDD;  // nazwa plyty,  pola 2–5
 // pozostale bajty sa pomijane. Wynik jest zawsze zakonczony NUL-em i miesci sie
 // w `maxLen` (lacznie z terminatorem). Zwraca liczbe zapisanych znakow (bez
 // terminatora). Dla in==NULL / out==NULL / maxLen==0 zwraca 0.
-size_t sanitizeAscii(const char* in, char* out, size_t maxLen);
+// `stripTrackPrefix` = true obcina rozszerzenie pliku i poczatkowy numer utworu
+// (np. "01 - "); dla nazw plyt (CD01.80s - Hits) nalezy przekazac false.
+size_t sanitizeAscii(const char* in, char* out, size_t maxLen, bool stripTrackPrefix = true);
 
 // --- WARIANT 8-ZNAKOWY (R6.3/R6.4, §10.2) ---
 // Wypisuje do `outChars` (bufor [8]) znaki nazwy `name` od offsetu field*8,

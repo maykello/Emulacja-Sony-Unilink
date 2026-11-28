@@ -73,7 +73,7 @@ inline bool isExtEqual(const char* ext, size_t len, const char* target) {
 
 } // namespace
 
-size_t sanitizeAscii(const char* in, char* out, size_t maxLen) {
+size_t sanitizeAscii(const char* in, char* out, size_t maxLen, bool stripTrackPrefix) {
     if (out == nullptr || maxLen == 0) {
         return 0;
     }
@@ -85,45 +85,47 @@ size_t sanitizeAscii(const char* in, char* out, size_t maxLen) {
     size_t totalInLen = 0;
     while (in[totalInLen] != '\0') totalInLen++;
 
-    // 1. Wykryj ewentualne rozszerzenie pliku audio (.mp3, .wav, .flac itp.) na koncu
     size_t endLimit = totalInLen;
-    for (size_t k = totalInLen; k > 0; --k) {
-        if (in[k - 1] == '.') {
-            const char* ext = &in[k];
-            size_t extLen = totalInLen - k;
-            if (isExtEqual(ext, extLen, "mp3") || isExtEqual(ext, extLen, "wav") ||
-                isExtEqual(ext, extLen, "flac") || isExtEqual(ext, extLen, "m4a") ||
-                isExtEqual(ext, extLen, "aac") || isExtEqual(ext, extLen, "ogg") ||
-                isExtEqual(ext, extLen, "wma")) {
-                endLimit = k - 1; // odetnij kropke i rozszerzenie
-            }
-            break;
-        }
-    }
-
-    // 2. Pomin ewentualny prefiks numeryczny utworu (np. "01. ", "01 - ", "01_ ", "01 ")
     size_t start = 0;
-    size_t digits = 0;
-    while ((start + digits) < endLimit && in[start + digits] >= '0' && in[start + digits] <= '9') {
-        digits++;
-    }
-    if (digits >= 1 && digits <= 3) {
-        size_t afterDigits = start + digits;
-        if (afterDigits < endLimit && (in[afterDigits] == '.' || in[afterDigits] == '-' || in[afterDigits] == '_')) {
-            afterDigits++;
-            while (afterDigits < endLimit && (in[afterDigits] == ' ' || in[afterDigits] == '-' || in[afterDigits] == '_')) {
+    if (stripTrackPrefix) {
+        // 1. Wykryj ewentualne rozszerzenie pliku audio (.mp3, .wav, .flac itp.) na koncu
+        for (size_t k = totalInLen; k > 0; --k) {
+            if (in[k - 1] == '.') {
+                const char* ext = &in[k];
+                size_t extLen = totalInLen - k;
+                if (isExtEqual(ext, extLen, "mp3") || isExtEqual(ext, extLen, "wav") ||
+                    isExtEqual(ext, extLen, "flac") || isExtEqual(ext, extLen, "m4a") ||
+                    isExtEqual(ext, extLen, "aac") || isExtEqual(ext, extLen, "ogg") ||
+                    isExtEqual(ext, extLen, "wma")) {
+                    endLimit = k - 1; // odetnij kropke i rozszerzenie
+                }
+                break;
+            }
+        }
+
+        // 2. Pomin ewentualny prefiks numeryczny utworu (np. "01. ", "01 - ", "01_ ", "01 ")
+        size_t digits = 0;
+        while ((start + digits) < endLimit && in[start + digits] >= '0' && in[start + digits] <= '9') {
+            digits++;
+        }
+        if (digits >= 1 && digits <= 3) {
+            size_t afterDigits = start + digits;
+            if (afterDigits < endLimit && (in[afterDigits] == '.' || in[afterDigits] == '-' || in[afterDigits] == '_')) {
                 afterDigits++;
-            }
-            // Uzyj prefiksu tylko jesli po nim zostaje jeszcze jakis tekst
-            if (afterDigits < endLimit) {
-                start = afterDigits;
-            }
-        } else if (afterDigits < endLimit && in[afterDigits] == ' ') {
-            while (afterDigits < endLimit && in[afterDigits] == ' ') {
-                afterDigits++;
-            }
-            if (afterDigits < endLimit) {
-                start = afterDigits;
+                while (afterDigits < endLimit && (in[afterDigits] == ' ' || in[afterDigits] == '-' || in[afterDigits] == '_')) {
+                    afterDigits++;
+                }
+                // Uzyj prefiksu tylko jesli po nim zostaje jeszcze jakis tekst
+                if (afterDigits < endLimit) {
+                    start = afterDigits;
+                }
+            } else if (afterDigits < endLimit && in[afterDigits] == ' ') {
+                while (afterDigits < endLimit && in[afterDigits] == ' ') {
+                    afterDigits++;
+                }
+                if (afterDigits < endLimit) {
+                    start = afterDigits;
+                }
             }
         }
     }

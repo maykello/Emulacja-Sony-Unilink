@@ -8,32 +8,41 @@
 #include "freertos/task.h"
 #include "freertos/semphr.h"
 #include <string.h>
+#include <strings.h>
 #include <LittleFS.h>
+#include <esp_heap_caps.h>
 #include "ff.h"
 
 // --- Obiekt audio (globalny singleton z biblioteki ESP32-audioI2S) ---
 Audio audio;
 
 // --- Stan wewnętrzny ---
-// Przechowujemy posortowane nazwy plików dla każdego dysku.
-// trackFiles[disc][index] = nazwa pliku (basename, np. "Metallica - Enter Sandman.mp3")
-// trackCount[disc] = ile plików znaleziono na danym dysku
-// Indeksy: disc 1..14, track index 0-based wewnętrznie (externally 1-based)
+// Przechowujemy posortowane nazwy plików dla każdego dysku w stalych buforach
+// (bez Arduino String — zero alokacji na stercie podczas skanowania).
+// Podwojne buforowanie: Core 0 skanuje do nieaktywnego slotu, a po zakonczeniu
+// calego skanu atomowo podmienia indeks pod krotkim spinlockiem s_indexMux.
 #define MAX_TRACKS_STORED  MAX_TRACKS   // max 99 tracków na dysk
-static String trackFiles[MAX_DISCS + 1][MAX_TRACKS_STORED]; // [disc 1..14][0..98]
-static uint8_t trackCount[MAX_DISCS + 1]; // indeks 1..14, [0] nieużywany
+static constexpr size_t MAX_DISC_DIR_LEN   = 48;
+static constexpr size_t MAX_DISC_LABEL_LEN = 48;
+static constexpr size_t MAX_TRACK_NAME_LEN = 128;
 
-// Katalog płyty na nośniku i etykieta pokazywana w radiu.
-// Konwencja nazw folderów: "CDnn" albo "CDnn.Nazwa" (np. "CD01.ABBA").
-// Numer slotu zostaje w nazwie katalogu (zmieniarka wie, który folder to która
-// płyta), a na ekran radia idzie wyłącznie część po kropce ("ABBA").
-static String discDirName[MAX_DISCS + 1];  // np. "CD01.ABBA"
-static String discLabel[MAX_DISCS + 1];    // np. "ABBA"
-// Indeks czyta zadanie magistrali (rdzen 1, wysoki priorytet), a przebudowuje
-// petla glowna (ten sam rdzen, niski priorytet). Flage zerujemy PRZED pierwsza
-// modyfikacja tablic — czytelnik sprawdza ja na wejsciu i nie moze zostac
-// wywlaszczony przez petle, wiec nigdy nie trafi na przepisywany String.
+struct DiscIndex {
+    char    dirName[MAX_DISC_DIR_LEN];    // np. "CD01.ABBA"
+    char    label[MAX_DISC_LABEL_LEN];    // np. "ABBA"
+    uint8_t trackCount;
+    char    tracks[MAX_TRACKS_STORED][MAX_TRACK_NAME_LEN];
+};
+
+struct MediaIndex {
+    DiscIndex discs[MAX_DISCS + 1]; // indeks 1..14, [0] nieużywany
+};
+
+static MediaIndex* s_indexBuf[2] = { nullptr, nullptr };
+static volatile uint8_t s_activeSlot = 0;
+static portMUX_TYPE s_indexMux = portMUX_INITIALIZER_UNLOCKED;
+
 static volatile bool s_indexReady = false;
+static volatile bool scanRequestPending = false;
 static volatile bool songFinishedFlag = false;
 static volatile bool isPlaying = false;
 static bool wasUsbMounted = false;   // do wykrywania hot-plug/unplug
@@ -58,7 +67,7 @@ static TaskHandle_t audioTaskHandle = NULL;
 
 // --- Żądania asynchroniczne ---
 static volatile bool playRequestPending = false;
-static char playRequestPath[128];
+static char playRequestPath[192];
 static volatile uint32_t playRequestStartSec = 0;
 
 // Sterowanie audio z GLOWNEJ petli (Core 1) NIGDY nie moze blokowac sie na
@@ -81,46 +90,51 @@ static volatile bool infoSquelch = false;
 // ============================================================
 // Pomocnicza: czy plik ma obsługiwane rozszerzenie audio?
 // ============================================================
-static bool isAudioFile(const String &name) {
-    int dotPos = name.lastIndexOf('.');
-    if (dotPos < 1) return false;
-    
-    String ext = name.substring(dotPos);
-    ext.toLowerCase();
-    return (ext == ".mp3" || ext == ".wav" || ext == ".flac" || ext == ".aac");
+static bool isAudioFile(const char *name) {
+    if (!name) return false;
+    const char *dot = strrchr(name, '.');
+    if (!dot || dot == name) return false;
+    return (strcasecmp(dot, ".mp3") == 0 ||
+            strcasecmp(dot, ".wav") == 0 ||
+            strcasecmp(dot, ".flac") == 0 ||
+            strcasecmp(dot, ".aac") == 0);
 }
 
 // ============================================================
-// Pomocnicza: wyciągnij basename ze ścieżki
+// Pomocnicza: wyciągnij basename ze ścieżki (wskaźnik w buforze)
 // ESP32 VFS: File::name() zwraca pełną ścieżkę (np. "/usb/CD01/plik.mp3")
 // ============================================================
-static String getBasename(const String &path) {
-    int lastSlash = path.lastIndexOf('/');
-    return (lastSlash >= 0) ? path.substring(lastSlash + 1) : path;
+static const char* getBasenamePtr(const char *path) {
+    if (!path) return "";
+    const char *lastSlash = strrchr(path, '/');
+    return lastSlash ? (lastSlash + 1) : path;
 }
 
 // ============================================================
-// Proste sortowanie alfabetyczne bez rozróżniania wielkości liter (case-insensitive)
+// Proste sortowanie alfabetyczne bez rozróżniania wielkości liter
+// (na stałych buforach char — zero alokacji String)
 // ============================================================
-static void sortStrings(String arr[], int count) {
+static void sortTracks(char arr[][MAX_TRACK_NAME_LEN], int count) {
+    char key[MAX_TRACK_NAME_LEN];
     for (int i = 1; i < count; i++) {
-        String key = arr[i];
+        strlcpy(key, arr[i], sizeof(key));
         int j = i - 1;
-        while (j >= 0 && strcasecmp(arr[j].c_str(), key.c_str()) > 0) {
-            arr[j + 1] = arr[j];
+        while (j >= 0 && strcasecmp(arr[j], key) > 0) {
+            strlcpy(arr[j + 1], arr[j], MAX_TRACK_NAME_LEN);
             j--;
         }
-        arr[j + 1] = key;
+        strlcpy(arr[j + 1], key, MAX_TRACK_NAME_LEN);
     }
 }
 
 // ============================================================
 // Rozpoznanie katalogu płyty: "CDnn" albo "CDnn.Nazwa"
 // Zwraca numer płyty 1..MAX_DISCS, albo 0 gdy nazwa nie pasuje.
-// `label` dostaje część po kropce, a gdy jej nie ma — samo "CDnn".
 // ============================================================
-static uint8_t parseDiscDir(const String &dirName, String &label) {
-    if (dirName.length() < 4) return 0;
+static uint8_t parseDiscDir(const char *dirName, char *labelOut, size_t labelMax) {
+    if (!dirName || !labelOut || labelMax == 0) return 0;
+    const size_t len = strlen(dirName);
+    if (len < 4) return 0;
 
     const char c0 = dirName[0];
     const char c1 = dirName[1];
@@ -131,9 +145,8 @@ static uint8_t parseDiscDir(const String &dirName, String &label) {
     const int num = (dirName[2] - '0') * 10 + (dirName[3] - '0');
     if (num < 1 || num > MAX_DISCS) return 0;
 
-    // Sam numer, bez sufiksu — etykietą zostaje nazwa folderu.
-    if (dirName.length() == 4) {
-        label = dirName;
+    if (len == 4) {
+        strlcpy(labelOut, dirName, labelMax);
         return (uint8_t)num;
     }
 
@@ -141,45 +154,61 @@ static uint8_t parseDiscDir(const String &dirName, String &label) {
     // przechwycił slotu 1 przypadkiem.
     if (dirName[4] != '.') return 0;
 
-    String rest = dirName.substring(5);
-    rest.trim();
-    label = (rest.length() > 0) ? rest : dirName.substring(0, 4);
+    const char *rest = dirName + 5;
+    while (*rest == ' ' || *rest == '\t') rest++;
+    size_t restLen = strlen(rest);
+    while (restLen > 0 && (rest[restLen - 1] == ' ' || rest[restLen - 1] == '\t')) {
+        restLen--;
+    }
+
+    if (restLen > 0) {
+        size_t n = (restLen < labelMax - 1) ? restLen : (labelMax - 1);
+        memcpy(labelOut, rest, n);
+        labelOut[n] = '\0';
+    } else {
+        size_t n = (4 < labelMax - 1) ? 4 : (labelMax - 1);
+        memcpy(labelOut, dirName, n);
+        labelOut[n] = '\0';
+    }
     return (uint8_t)num;
 }
 
+static void publishStagingIndex(uint8_t stagingSlot) {
+    portENTER_CRITICAL(&s_indexMux);
+    s_activeSlot = stagingSlot;
+    s_indexReady = true;
+    portEXIT_CRITICAL(&s_indexMux);
+}
+
 // ============================================================
-// Skanowanie folderów płyt na pendrivie
-// Zbiera WSZYSTKIE pliki audio (dowolna nazwa), sortuje
-// alfabetycznie i przypisuje numery tracków 1, 2, 3...
+// Skanowanie folderów płyt na pendrivie (uruchamiane na Core 0!)
+// Zbiera pliki do nieaktywnego bufora i publikuje wynik dopiero
+// po przeskanowaniu WSZYSTKICH płyt (CD01..CD14).
 // ============================================================
 static void performDeepScan() {
-    if (!usbDriveIsMounted()) {
+    if (!usbDriveIsMounted() || !s_indexBuf[0] || !s_indexBuf[1]) {
         Serial.println("[Audio] Pendrive nie zamontowany — nie mogę skanować.");
         return;
     }
 
+    const uint8_t stagingSlot = (uint8_t)(1 - s_activeSlot);
+    MediaIndex *staging = s_indexBuf[stagingSlot];
+    memset(staging, 0, sizeof(MediaIndex));
+
     fs::FS &fs = usbDriveGetFS();
 
-    // Nie zerujemy s_indexReady ani starych trackCount na starcie skanu:
-    // radio w tym oknie widzialoby pusty magazynek i "NO PENDRIVE".
-    String foundDir[MAX_DISCS + 1];
-    String foundLabel[MAX_DISCS + 1];
-
     // --- Krok 1: przypisz katalogi z nośnika do slotów płyt ---
-    // Katalogu nie da się już otworzyć "po numerze", bo nazwa może mieć dowolny
-    // sufiks po kropce — trzeba przejrzeć katalog główny.
     File root = fs.open("/");
     if (root && root.isDirectory()) {
         File entry;
-        while ((entry = root.openNextFile())) {
+        while (usbDriveIsMounted() && (entry = root.openNextFile())) {
             if (entry.isDirectory()) {
-                const String name = getBasename(String(entry.name()));
-                String label;
-                const uint8_t d = parseDiscDir(name, label);
-                // Przy dwóch folderach na ten sam numer wygrywa pierwszy.
-                if (d != 0 && foundDir[d].length() == 0) {
-                    foundDir[d]   = name;
-                    foundLabel[d] = label;
+                const char *name = getBasenamePtr(entry.name());
+                char label[MAX_DISC_LABEL_LEN];
+                const uint8_t d = parseDiscDir(name, label, sizeof(label));
+                if (d != 0 && staging->discs[d].dirName[0] == '\0') {
+                    strlcpy(staging->discs[d].dirName, name, MAX_DISC_DIR_LEN);
+                    strlcpy(staging->discs[d].label, label, MAX_DISC_LABEL_LEN);
                 }
             }
             entry.close();
@@ -187,62 +216,60 @@ static void performDeepScan() {
     }
     if (root) root.close();
 
+    if (!usbDriveIsMounted()) return;
+
     // --- Krok 2: zbierz pliki audio z każdego znalezionego katalogu ---
     for (int d = 1; d <= MAX_DISCS; d++) {
-        if (foundDir[d].length() == 0) {
-            trackCount[d]  = 0;
-            discDirName[d] = "";
-            discLabel[d]   = "";
-            for (int t = 0; t < MAX_TRACKS_STORED; t++) trackFiles[d][t] = "";
+        if (!usbDriveIsMounted()) return;
+
+        DiscIndex &disc = staging->discs[d];
+        if (disc.dirName[0] == '\0') {
+            disc.trackCount = 0;
             continue;
         }
 
-        discDirName[d] = foundDir[d];
-        discLabel[d]   = foundLabel[d];
-        const String dirPath = String("/") + discDirName[d];
+        char dirPath[MAX_DISC_DIR_LEN + 2];
+        snprintf(dirPath, sizeof(dirPath), "/%s", disc.dirName);
 
-        File dir = fs.open(dirPath.c_str());
+        File dir = fs.open(dirPath);
         if (!dir || !dir.isDirectory()) {
             if (dir) dir.close();
-            trackCount[d] = 0;
+            disc.trackCount = 0;
             continue;
         }
-        
-        // Zbierz wszystkie pliki audio z folderu
+
         int count = 0;
         File entry;
-        while ((entry = dir.openNextFile()) && count < MAX_TRACKS_STORED) {
+        while (usbDriveIsMounted() && count < MAX_TRACKS_STORED && (entry = dir.openNextFile())) {
             if (entry.isDirectory()) {
                 entry.close();
                 continue;
             }
-            
-            String fullPath = entry.name();
-            entry.close();
-            
-            String name = getBasename(fullPath);
-            
+            const char *name = getBasenamePtr(entry.name());
             if (isAudioFile(name)) {
-                trackFiles[d][count] = name;
+                strlcpy(disc.tracks[count], name, MAX_TRACK_NAME_LEN);
                 count++;
             }
+            entry.close();
         }
         dir.close();
-        
+
+        if (!usbDriveIsMounted()) return;
+
         if (count == 0) {
-            trackCount[d] = 0;
+            disc.trackCount = 0;
             continue;
         }
 
-        // Sortuj alfabetycznie — kolejność plików = numery tracków
-        sortStrings(trackFiles[d], count);
-        trackCount[d] = count;
-        s_indexReady = true;
-        
+        sortTracks(disc.tracks, count);
+        disc.trackCount = (uint8_t)count;
+
         Serial.printf("[Audio] CD%02d [%s] nazwa=\"%s\": %d track(ów)\n",
-                      d, discDirName[d].c_str(), discLabel[d].c_str(), count);
+                      d, disc.dirName, disc.label, count);
     }
-    s_indexReady = true;
+
+    if (!usbDriveIsMounted()) return;
+    publishStagingIndex(stagingSlot);
 }
 
 // ============================================================
@@ -252,16 +279,38 @@ static void performDeepScan() {
 // Dysk|Katalog|Etykieta|LiczbaTrackow
 // Dysk|NazwaPliku (powtarzane 'LiczbaTrackow' razy)
 // ============================================================
+static bool readLineFromFile(File &file, char *out, size_t maxLen) {
+    if (!out || maxLen == 0) return false;
+    size_t pos = 0;
+    bool gotAny = false;
+    while (file.available()) {
+        int c = file.read();
+        if (c < 0) break;
+        gotAny = true;
+        if (c == '\n') break;
+        if (c == '\r') continue;
+        if (pos < maxLen - 1) {
+            out[pos++] = (char)c;
+        }
+    }
+    while (pos > 0 && (out[pos - 1] == ' ' || out[pos - 1] == '\t')) {
+        pos--;
+    }
+    out[pos] = '\0';
+    return gotAny;
+}
+
 static bool saveIndexToFile() {
-    if (!usbDriveIsMounted()) return false;
-    
-    // Pobierz wolne klastry z FatFs (z dysku "1:")
+    if (!usbDriveIsMounted() || !s_indexReady) return false;
+    if (!s_indexBuf[0] || !s_indexBuf[1]) return false;
+
     DWORD fre_clust = 0;
     FATFS *fs_ptr;
     if (f_getfree("1:", &fre_clust, &fs_ptr) != FR_OK) {
         Serial.println("[Audio] Błąd pobierania wolnych klastrów.");
+        return false;
     }
-    
+
     Diagnostics::recordNote("FLASH");
     File file = LittleFS.open(INDEX_FILE_PATH, FILE_WRITE);
     if (!file) {
@@ -269,17 +318,31 @@ static bool saveIndexToFile() {
         Serial.println("[Audio] Błąd otwarcia pliku indeksu do zapisu w LittleFS.");
         return false;
     }
-    
+
     file.printf("UNILINK_INDEX_V3|%lu\n", (unsigned long)fre_clust);
     for (int d = 1; d <= MAX_DISCS; d++) {
-        if (trackCount[d] == 0) continue;
-        
-        // Zapisz nagłówek dysku
-        file.printf("%d|%s|%s|%d\n", d, discDirName[d].c_str(), discLabel[d].c_str(), trackCount[d]);
-        
-        // Zapisz ścieżki plików
-        for (int t = 0; t < trackCount[d]; t++) {
-            file.printf("%d|%s\n", d, trackFiles[d][t].c_str());
+        char dirName[MAX_DISC_DIR_LEN];
+        char label[MAX_DISC_LABEL_LEN];
+        uint8_t cnt = 0;
+
+        portENTER_CRITICAL(&s_indexMux);
+        const DiscIndex &srcDisc = s_indexBuf[s_activeSlot]->discs[d];
+        cnt = srcDisc.trackCount;
+        if (cnt > 0) {
+            strlcpy(dirName, srcDisc.dirName, sizeof(dirName));
+            strlcpy(label, srcDisc.label, sizeof(label));
+        }
+        portEXIT_CRITICAL(&s_indexMux);
+
+        if (cnt == 0) continue;
+        file.printf("%d|%s|%s|%d\n", d, dirName, label, cnt);
+
+        for (int t = 0; t < cnt; t++) {
+            char trackName[MAX_TRACK_NAME_LEN];
+            portENTER_CRITICAL(&s_indexMux);
+            strlcpy(trackName, s_indexBuf[s_activeSlot]->discs[d].tracks[t], sizeof(trackName));
+            portEXIT_CRITICAL(&s_indexMux);
+            file.printf("%d|%s\n", d, trackName);
         }
     }
     file.close();
@@ -289,113 +352,124 @@ static bool saveIndexToFile() {
 }
 
 static bool loadIndexFromFile() {
-    if (!usbDriveIsMounted()) return false;
-    
+    if (!usbDriveIsMounted() || !s_indexBuf[0] || !s_indexBuf[1]) return false;
+
     if (!LittleFS.exists(INDEX_FILE_PATH)) {
-        return false; // Brak pliku indeksu
+        return false;
     }
-    
-    // Pobierz wolne klastry z FatFs (z dysku "1:")
+
     DWORD fre_clust = 0;
     FATFS *fs_ptr;
     if (f_getfree("1:", &fre_clust, &fs_ptr) != FR_OK) {
         Serial.println("[Audio] Błąd pobierania wolnych klastrów dla sprawdzenia.");
+        return false;
     }
     unsigned long current_free_clusters = (unsigned long)fre_clust;
-    
+
     File file = LittleFS.open(INDEX_FILE_PATH, FILE_READ);
     if (!file) {
         Serial.println("[Audio] Błąd otwarcia pliku indeksu do odczytu w LittleFS.");
         return false;
     }
-    
-    String header = file.readStringUntil('\n');
-    header.trim();
-    int pipeIdx = header.indexOf('|');
-    if (pipeIdx < 0 || header.substring(0, pipeIdx) != "UNILINK_INDEX_V3") {
+
+    char line[256];
+    if (!readLineFromFile(file, line, sizeof(line))) {
+        file.close();
+        return false;
+    }
+    char *pipe = strchr(line, '|');
+    if (!pipe) {
+        file.close();
+        return false;
+    }
+    *pipe = '\0';
+    if (strcmp(line, "UNILINK_INDEX_V3") != 0) {
         Serial.println("[Audio] Zła wersja pliku indeksu lub uszkodzony nagłówek.");
         file.close();
         return false;
     }
-    
-    unsigned long saved_free_clusters = strtoul(header.substring(pipeIdx + 1).c_str(), NULL, 10);
-    
+
+    unsigned long saved_free_clusters = strtoul(pipe + 1, NULL, 10);
     if (saved_free_clusters != current_free_clusters) {
-        Serial.printf("[Audio] Zmiana na pendrive! Oczekiwano %lu wolnych klastrów, jest %lu.\n", 
+        Serial.printf("[Audio] Zmiana na pendrive! Oczekiwano %lu wolnych klastrów, jest %lu.\n",
                       saved_free_clusters, current_free_clusters);
         file.close();
         return false;
     }
-    
-    // Wyczyść stare wpisy
-    s_indexReady = false;
-    for (int d = 1; d <= MAX_DISCS; d++) {
-        trackCount[d]  = 0;
-        discDirName[d] = "";
-        discLabel[d]   = "";
-        for (int t = 0; t < MAX_TRACKS_STORED; t++) {
-            trackFiles[d][t] = "";
-        }
-    }
-    
+
+    const uint8_t stagingSlot = (uint8_t)(1 - s_activeSlot);
+    MediaIndex *staging = s_indexBuf[stagingSlot];
+    memset(staging, 0, sizeof(MediaIndex));
+
     int currentDisc = 0;
     int expectedTracks = 0;
     int loadedTracks = 0;
-    
-    while (file.available()) {
-        String line = file.readStringUntil('\n');
-        line.trim();
-        if (line.length() == 0) continue;
-        
-        int firstPipe = line.indexOf('|');
-        if (firstPipe < 0) continue;
-        
-        int disc = line.substring(0, firstPipe).toInt();
+
+    while (readLineFromFile(file, line, sizeof(line))) {
+        if (line[0] == '\0') continue;
+
+        char *p1 = strchr(line, '|');
+        if (!p1) continue;
+        *p1 = '\0';
+        int disc = atoi(line);
         if (disc < 1 || disc > MAX_DISCS) continue;
-        
-        int secondPipe = line.indexOf('|', firstPipe + 1);
-        
-        if (secondPipe > 0) {
-            // Nagłówek dysku: Dysk|Katalog|Etykieta|LiczbaTrackow
-            int thirdPipe = line.indexOf('|', secondPipe + 1);
-            if (thirdPipe > 0) {
+
+        char *rest1 = p1 + 1;
+        char *p2 = strchr(rest1, '|');
+        if (p2) {
+            *p2 = '\0';
+            char *rest2 = p2 + 1;
+            char *p3 = strchr(rest2, '|');
+            if (p3) {
+                *p3 = '\0';
                 currentDisc = disc;
-                discDirName[currentDisc] = line.substring(firstPipe + 1, secondPipe);
-                discLabel[currentDisc] = line.substring(secondPipe + 1, thirdPipe);
-                expectedTracks = line.substring(thirdPipe + 1).toInt();
+                strlcpy(staging->discs[currentDisc].dirName, rest1, MAX_DISC_DIR_LEN);
+                strlcpy(staging->discs[currentDisc].label, rest2, MAX_DISC_LABEL_LEN);
+                expectedTracks = atoi(p3 + 1);
                 loadedTracks = 0;
             }
         } else {
-            // Ścieżka pliku: Dysk|NazwaPliku
             if (disc == currentDisc && loadedTracks < expectedTracks && loadedTracks < MAX_TRACKS_STORED) {
-                trackFiles[currentDisc][loadedTracks] = line.substring(firstPipe + 1);
+                strlcpy(staging->discs[currentDisc].tracks[loadedTracks], rest1, MAX_TRACK_NAME_LEN);
                 loadedTracks++;
-                trackCount[currentDisc] = loadedTracks;
+                staging->discs[currentDisc].trackCount = (uint8_t)loadedTracks;
             }
         }
     }
-    
+
     file.close();
-    s_indexReady = true;
+    if (!usbDriveIsMounted()) return false;
+
+    publishStagingIndex(stagingSlot);
     Serial.println("[Audio] Pomyślnie wczytano indeks z wbudowanej pamięci.");
-    
-    // Wypisz dla debugowania
+
     for (int d = 1; d <= MAX_DISCS; d++) {
-        if (trackCount[d] > 0) {
+        if (staging->discs[d].trackCount > 0) {
             Serial.printf("[Audio-Index] CD%02d [%s] nazwa=\"%s\": %d track(ów)\n",
-                          d, discDirName[d].c_str(), discLabel[d].c_str(), trackCount[d]);
+                          d, staging->discs[d].dirName, staging->discs[d].label,
+                          staging->discs[d].trackCount);
         }
     }
     return true;
 }
 
-// Zapis indeksu to zapis flash (LittleFS) — odkladamy go do okna, w ktorym
-// nie zaklocimy rozmowy z radiem (zwykle tuz po starcie trwa wtedy discovery).
+// Zapis indeksu do LittleFS odkladamy az radio trwale zgasnie (BUS_ON=0 poza
+// oknem discovery / przed powerOff), zeby nie blokowac magistrali zapisem flash.
 static volatile bool s_indexSavePending = false;
 
 void audioRefreshIndexFreeClusters() {
     if (s_indexReady) {
         s_indexSavePending = true;
+    }
+}
+
+void audioSaveIndexIfPending() {
+    if (!s_indexSavePending || !s_indexReady || !usbDriveIsMounted()) return;
+    if (UnilinkProtocol::busActive()) return;
+    s_indexSavePending = false;
+    if (!saveIndexToFile()) {
+        // Jesli nie udalo sie teraz, nie powtarzamy w nieskonczonosc podczas
+        // ewentualnego powrotu radia — kolejna szansa przy nastepnym zamknieciu.
     }
 }
 
@@ -407,7 +481,23 @@ static void scanDiscs() {
     if (!loadIndexFromFile()) {
         Serial.println("[Audio] Indeks nieaktualny lub brak. Wykonuję głębokie skanowanie...");
         performDeepScan();
-        s_indexSavePending = true;
+        if (s_indexReady) {
+            s_indexSavePending = true;
+        }
+    }
+    if (usbDriveIsMounted() && s_indexReady) {
+        if (audioGetTotalTrackCount() == 0) {
+            Diagnostics::setError(Diagnostics::SystemError::NoTracks);
+        } else {
+            Diagnostics::SystemError err = Diagnostics::getError();
+            if (err == Diagnostics::SystemError::NoUsb ||
+                err == Diagnostics::SystemError::UsbFsErr ||
+                err == Diagnostics::SystemError::NoTracks ||
+                err == Diagnostics::SystemError::EmptyDisc ||
+                err == Diagnostics::SystemError::FileErr) {
+                Diagnostics::clearError(err);
+            }
+        }
     }
 }
 
@@ -417,15 +507,25 @@ static void scanDiscs() {
 // ============================================================
 static bool findTrackPath(uint8_t disc, uint8_t track, char* outPath, size_t pathLen) {
     if (!usbDriveIsMounted() || !s_indexReady) return false;
-    if (disc < 1 || disc > MAX_DISCS) return false;
-    if (track < 1 || track > trackCount[disc]) return false;
-    
-    // track jest 1-based, tablica jest 0-based
-    const String &filename = trackFiles[disc][track - 1];
-    if (filename.length() == 0) return false;
-    if (discDirName[disc].length() == 0) return false;
+    if (disc < 1 || disc > MAX_DISCS || track < 1) return false;
 
-    snprintf(outPath, pathLen, "/%s/%s", discDirName[disc].c_str(), filename.c_str());
+    char dirName[MAX_DISC_DIR_LEN];
+    char filename[MAX_TRACK_NAME_LEN];
+    bool ok = false;
+
+    portENTER_CRITICAL(&s_indexMux);
+    if (s_indexReady && s_indexBuf[s_activeSlot] != nullptr) {
+        const DiscIndex &d = s_indexBuf[s_activeSlot]->discs[disc];
+        if (track <= d.trackCount && d.dirName[0] != '\0' && d.tracks[track - 1][0] != '\0') {
+            strlcpy(dirName, d.dirName, sizeof(dirName));
+            strlcpy(filename, d.tracks[track - 1], sizeof(filename));
+            ok = true;
+        }
+    }
+    portEXIT_CRITICAL(&s_indexMux);
+
+    if (!ok) return false;
+    snprintf(outPath, pathLen, "/%s/%s", dirName, filename);
     return true;
 }
 
@@ -465,6 +565,14 @@ static void audioTaskFunc(void *param) {
     constexpr unsigned long RESUME_GIVE_UP_MS = 5000;
     
     for (;;) {
+        // --- Skanowanie / wczytanie indeksu pendrive'a na Core 0 (z dala od Unilink na Core 1) ---
+        if (scanRequestPending) {
+            scanRequestPending = false;
+            if (usbDriveIsMounted()) {
+                scanDiscs();
+            }
+        }
+
         // --- Obsługa żądania nowej piosenki (ma pierwszenstwo przed zaleglym stop/seek) ---
         if (playRequestPending) {
             playRequestPending = false;
@@ -654,9 +762,24 @@ static void audioTaskFunc(void *param) {
 
 bool audioInit() {
     Serial.println("[Audio] Inicjalizacja...");
-    
-    // Zeruj tablicę tracków
-    for (int i = 0; i <= MAX_DISCS; i++) trackCount[i] = 0;
+
+    // Alokacja buforow indeksu (preferujemy PSRAM na ESP32-S3 N16R8)
+    for (int b = 0; b < 2; b++) {
+        if (!s_indexBuf[b]) {
+            if (psramFound()) {
+                s_indexBuf[b] = (MediaIndex *)heap_caps_calloc(1, sizeof(MediaIndex),
+                                                               MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+            }
+            if (!s_indexBuf[b]) {
+                s_indexBuf[b] = (MediaIndex *)calloc(1, sizeof(MediaIndex));
+            }
+            if (!s_indexBuf[b]) {
+                Serial.println("[Audio] BŁĄD: Brak pamięci na bufor indeksu!");
+                Diagnostics::setError(Diagnostics::SystemError::AudioTaskErr);
+                return false;
+            }
+        }
+    }
     
     // 0. Konfiguracja pinu wyciszenia sprzętowego DAC (XSMT na GPIO 16) — wycisz na starcie
     pinMode(I2S_XSMT_PIN, OUTPUT);
@@ -712,16 +835,11 @@ bool audioInit() {
         return false;
     }
     
-    // Jeśli pendrive jest już zamontowany — skanuj foldery
+    // Jeśli pendrive jest już zamontowany — zlec skanowanie na Core 0 (nieblokujaco)
     if (usbDriveIsMounted()) {
         wasUsbMounted = true;
-        scanDiscs();
-        if (audioGetTotalTrackCount() == 0) {
-            Diagnostics::setError(Diagnostics::SystemError::NoTracks);
-        } else {
-            Diagnostics::clearError(Diagnostics::SystemError::NoTracks);
-        }
-        Serial.println("[Audio] Inicjalizacja zakończona — pendrive gotowy.");
+        scanRequestPending = true;
+        Serial.println("[Audio] Inicjalizacja zakończona — skan pendrive'a zlecony na Core 0.");
     } else {
         // Nie zglaszamy bledu NoUsb od razu przy 0 ms uptime - audioLoop zglosi go dopiero
         // po uplywie pelnego czasu rozbiegowego USB_ERROR_GRACE_MS, jesli pendrive sie nie zglosi.
@@ -750,16 +868,17 @@ bool audioPlayTrack(uint8_t disc, uint8_t track, uint32_t startSec) {
     // Indeks w trakcie budowy — odtwarzanie wznowi CdChanger::serviceMediaMount.
     if (!s_indexReady) return false;
     
-    if (trackCount[disc] == 0) {
+    if (audioGetTrackCount(disc) == 0) {
         Serial.printf("[Audio] Pusty dysk CD%02d\n", disc);
         Diagnostics::setError(Diagnostics::SystemError::EmptyDisc);
         isPlaying = false;
         return false;
     }
     
-    char path[128];  // dłuższy bufor na dowolne nazwy plików
+    char path[192];
     if (!findTrackPath(disc, track, path, sizeof(path))) {
-        Serial.printf("[Audio] Brak pliku: CD%02d track %d (maks=%d)\n", disc, track, trackCount[disc]);
+        Serial.printf("[Audio] Brak pliku: CD%02d track %d (maks=%d)\n",
+                      disc, track, audioGetTrackCount(disc));
         Diagnostics::setError(Diagnostics::SystemError::FileErr);
         isPlaying = false;
         return false;
@@ -771,8 +890,11 @@ bool audioPlayTrack(uint8_t disc, uint8_t track, uint32_t startSec) {
         Diagnostics::clearError(Diagnostics::getError());
     }
     
-    // Zapisz ścieżkę do zmiennej globalnej i podnieś flagę dla taska asynchronicznego
+    // Zapisz ścieżkę do zmiennej globalnej i podnieś flagę dla taska asynchronicznego.
+    // Gasimy isPlaying od razu, zeby Core 1 nie czytal czasu poprzedniego utworu
+    // zanim Core 0 wykona audio.stopSong().
     audioSetMute(true);       // Wycisz sprzętowo DAC na czas zmiany/ładowania utworu
+    isPlaying = false;
     strlcpy(playRequestPath, path, sizeof(playRequestPath));
     playRequestStartSec = startSec;
     s_resumeTargetSec = startSec;
@@ -834,7 +956,13 @@ void audioSetInfoSquelch(bool squelch) {
 
 uint8_t audioGetTrackCount(uint8_t disc) {
     if (!s_indexReady || disc < 1 || disc > MAX_DISCS) return 0;
-    return trackCount[disc];
+    uint8_t cnt = 0;
+    portENTER_CRITICAL(&s_indexMux);
+    if (s_indexReady && s_indexBuf[s_activeSlot] != nullptr) {
+        cnt = s_indexBuf[s_activeSlot]->discs[disc].trackCount;
+    }
+    portEXIT_CRITICAL(&s_indexMux);
+    return cnt;
 }
 
 bool audioIndexReady() {
@@ -844,9 +972,14 @@ bool audioIndexReady() {
 uint16_t audioGetTotalTrackCount() {
     if (!s_indexReady) return 0;
     uint16_t total = 0;
-    for (int i = 1; i <= MAX_DISCS; i++) {
-        total += trackCount[i];
+    portENTER_CRITICAL(&s_indexMux);
+    if (s_indexReady && s_indexBuf[s_activeSlot] != nullptr) {
+        const MediaIndex *idx = s_indexBuf[s_activeSlot];
+        for (int i = 1; i <= MAX_DISCS; i++) {
+            total += idx->discs[i].trackCount;
+        }
     }
+    portEXIT_CRITICAL(&s_indexMux);
     return total;
 }
 
@@ -869,28 +1002,50 @@ static size_t copyBounded(const char* src, char* out, size_t maxLen) {
 
 size_t audioGetTrackName(uint8_t disc, uint8_t track, char* out, size_t maxLen) {
     if (out && maxLen > 0) out[0] = '\0';
-    if (!s_indexReady || disc < 1 || disc > MAX_DISCS) return 0;
-    if (track < 1 || track > trackCount[disc]) return 0;
+    if (!s_indexReady || disc < 1 || disc > MAX_DISCS || track < 1) return 0;
 
-    const String &filename = trackFiles[disc][track - 1];
-    if (filename.length() == 0) return 0;
+    char buf[MAX_TRACK_NAME_LEN];
+    buf[0] = '\0';
+    bool ok = false;
 
-    // Bez String::substring — wolane z rdzenia magistrali (patrz WiFiLoggerClass::printf).
-    const int dotPos = filename.lastIndexOf('.');
-    const size_t copied = copyBounded(filename.c_str(), out, maxLen);
-    if (dotPos > 0 && (size_t)dotPos < copied) {
-        out[dotPos] = '\0';
-        return (size_t)dotPos;
+    portENTER_CRITICAL(&s_indexMux);
+    if (s_indexReady && s_indexBuf[s_activeSlot] != nullptr) {
+        const DiscIndex &d = s_indexBuf[s_activeSlot]->discs[disc];
+        if (track <= d.trackCount && d.tracks[track - 1][0] != '\0') {
+            strlcpy(buf, d.tracks[track - 1], sizeof(buf));
+            ok = true;
+        }
     }
-    return copied;
+    portEXIT_CRITICAL(&s_indexMux);
+
+    if (!ok) return 0;
+    char *dot = strrchr(buf, '.');
+    if (dot && dot != buf) *dot = '\0';
+    return copyBounded(buf, out, maxLen);
 }
 
 size_t audioGetDiscName(uint8_t disc, char* out, size_t maxLen) {
     if (out && maxLen > 0) out[0] = '\0';
     if (disc < 1 || disc > MAX_DISCS) return 0;
 
-    if (s_indexReady && discLabel[disc].length() > 0) {
-        return copyBounded(discLabel[disc].c_str(), out, maxLen);
+    char buf[MAX_DISC_LABEL_LEN];
+    buf[0] = '\0';
+    bool hasLabel = false;
+
+    if (s_indexReady) {
+        portENTER_CRITICAL(&s_indexMux);
+        if (s_indexReady && s_indexBuf[s_activeSlot] != nullptr) {
+            const DiscIndex &d = s_indexBuf[s_activeSlot]->discs[disc];
+            if (d.label[0] != '\0') {
+                strlcpy(buf, d.label, sizeof(buf));
+                hasLabel = true;
+            }
+        }
+        portEXIT_CRITICAL(&s_indexMux);
+    }
+
+    if (hasLabel) {
+        return copyBounded(buf, out, maxLen);
     }
 
     char fallback[8];
@@ -900,20 +1055,38 @@ size_t audioGetDiscName(uint8_t disc, char* out, size_t maxLen) {
 
 uint8_t audioFindNextNonEmptyDisc(uint8_t disc) {
     if (!s_indexReady) return 0;
-    for (int i = 1; i <= MAX_DISCS; i++) {
-        uint8_t candidate = ((disc - 1 + i) % MAX_DISCS) + 1;
-        if (trackCount[candidate] > 0) return candidate;
+    uint8_t res = 0;
+    portENTER_CRITICAL(&s_indexMux);
+    if (s_indexReady && s_indexBuf[s_activeSlot] != nullptr) {
+        const MediaIndex *idx = s_indexBuf[s_activeSlot];
+        for (int i = 1; i <= MAX_DISCS; i++) {
+            uint8_t candidate = ((disc - 1 + i) % MAX_DISCS) + 1;
+            if (idx->discs[candidate].trackCount > 0) {
+                res = candidate;
+                break;
+            }
+        }
     }
-    return 0;
+    portEXIT_CRITICAL(&s_indexMux);
+    return res;
 }
 
 uint8_t audioFindPrevNonEmptyDisc(uint8_t disc) {
     if (!s_indexReady) return 0;
-    for (int i = 1; i <= MAX_DISCS; i++) {
-        uint8_t candidate = ((disc - 1 - i + MAX_DISCS) % MAX_DISCS) + 1;
-        if (trackCount[candidate] > 0) return candidate;
+    uint8_t res = 0;
+    portENTER_CRITICAL(&s_indexMux);
+    if (s_indexReady && s_indexBuf[s_activeSlot] != nullptr) {
+        const MediaIndex *idx = s_indexBuf[s_activeSlot];
+        for (int i = 1; i <= MAX_DISCS; i++) {
+            uint8_t candidate = ((disc - 1 - i + MAX_DISCS) % MAX_DISCS) + 1;
+            if (idx->discs[candidate].trackCount > 0) {
+                res = candidate;
+                break;
+            }
+        }
     }
-    return 0;
+    portEXIT_CRITICAL(&s_indexMux);
+    return res;
 }
 
 bool audioSongFinished() {
@@ -929,37 +1102,29 @@ void audioLoop() {
     bool isMounted = usbDriveIsMounted();
     
     if (isMounted && !wasUsbMounted) {
-        // Pendrive właśnie podpięty → skanuj foldery
-        Serial.println("[Audio] Pendrive podpięty — skanowanie folderów...");
-        scanDiscs();
-        if (audioGetTotalTrackCount() == 0) {
-            Diagnostics::setError(Diagnostics::SystemError::NoTracks);
-        } else {
-            if (Diagnostics::getError() == Diagnostics::SystemError::NoUsb ||
-                Diagnostics::getError() == Diagnostics::SystemError::UsbFsErr ||
-                Diagnostics::getError() == Diagnostics::SystemError::NoTracks ||
-                Diagnostics::getError() == Diagnostics::SystemError::EmptyDisc ||
-                Diagnostics::getError() == Diagnostics::SystemError::FileErr) {
-                Diagnostics::clearError(Diagnostics::getError());
-            }
+        // Pendrive właśnie podpięty → zlec skanowanie na Core 0 (bez blokowania Core 1)
+        Serial.println("[Audio] Pendrive podpięty — zlecam skanowanie na Core 0...");
+        portENTER_CRITICAL(&s_indexMux);
+        s_indexReady = false;
+        portEXIT_CRITICAL(&s_indexMux);
+        if (Diagnostics::getError() == Diagnostics::SystemError::NoUsb ||
+            Diagnostics::getError() == Diagnostics::SystemError::UsbFsErr) {
+            Diagnostics::clearError(Diagnostics::getError());
         }
+        scanRequestPending = true;
     }
     else if (!isMounted && wasUsbMounted) {
-        // Pendrive odłączony → zatrzymaj audio, wyczyść tracki
+        // Pendrive odłączony → zatrzymaj audio, oznacz indeks jako niegotowy
         Serial.println("[Audio] Pendrive odłączony — zatrzymuję odtwarzanie.");
         audioSetMute(true);
         stopRequestPending = true;   // nieblokujaco (task audio wykona stopSong)
+        scanRequestPending = false;
+        s_indexSavePending = false;
         isPlaying = false;
         songFinishedFlag = false;
+        portENTER_CRITICAL(&s_indexMux);
         s_indexReady = false;
-        for (int i = 1; i <= MAX_DISCS; i++) {
-            trackCount[i]  = 0;
-            discDirName[i] = "";
-            discLabel[i]   = "";
-            for (int t = 0; t < MAX_TRACKS_STORED; t++) {
-                trackFiles[i][t] = "";
-            }
-        }
+        portEXIT_CRITICAL(&s_indexMux);
         if (!usbDriveIsConnected()) {
             Diagnostics::setError(Diagnostics::SystemError::NoUsb);
         } else {
@@ -967,13 +1132,6 @@ void audioLoop() {
         }
     }
     wasUsbMounted = isMounted;
-
-    // Pelny zapis indeksu (dziesiatki KB, setki ms operacji flash) tylko przy
-    // zgaszonym radiu — w trakcie sesji zatrzymywalby zadanie magistrali.
-    if (s_indexSavePending && isMounted && !UnilinkProtocol::busActive()) {
-        s_indexSavePending = false;
-        saveIndexToFile();
-    }
 
     // Okresowe sprawdzanie stanu USB/plików (jeśli brak błędów sprzętowych DAC)
     Diagnostics::SystemError currErr = Diagnostics::getError();
@@ -1020,8 +1178,8 @@ void audioLoop() {
 
 void audioRescan() {
     if (usbDriveIsMounted()) {
-        Serial.println("[Audio] Ponowne skanowanie pendrive'a...");
-        scanDiscs();
+        Serial.println("[Audio] Ponowne skanowanie pendrive'a (zlecone na Core 0)...");
+        scanRequestPending = true;
     }
 }
 

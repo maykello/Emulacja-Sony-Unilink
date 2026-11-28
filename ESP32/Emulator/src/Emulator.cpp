@@ -48,6 +48,7 @@ static void powerOff()
     CdChanger::persistNow();
     UnilinkProtocol::persistNow();
     if (Serial.hasCrashSnapshot()) Serial.dumpCrashLog();
+    audioSaveIndexIfPending();
     Serial.flush();
 #if ENABLE_WIFI
     if (WiFiLogger.hasClient()) {
@@ -136,9 +137,12 @@ void loop()
         if (busOffSinceMs == 0) busOffSinceMs = now ? now : 1;
         const unsigned long off = now - busOffSinceMs;
         // Radio wylaczone (dluzej niz faza BUS_ON=0 jego discovery) — teraz
-        // zapis na pendrive niczego nie zakloci.
-        if (off >= CRASHLOG_DUMP_AFTER_BUS_OFF_MS && Serial.hasCrashSnapshot()) {
-            Serial.dumpCrashLog();
+        // zapis na pendrive i do LittleFS niczego nie zakloci.
+        if (off >= CRASHLOG_DUMP_AFTER_BUS_OFF_MS) {
+            if (Serial.hasCrashSnapshot()) {
+                Serial.dumpCrashLog();
+            }
+            audioSaveIndexIfPending();
         }
         if (off >= BUS_OFF_SUICIDE_DELAY_MS) {
             powerOff();

@@ -391,39 +391,46 @@ void enqueueTextEnd()
     enqueueTextFrame(0xD7, slots, 0x00, 0x1C);
 }
 
-void enqueueTextName(uint8_t cmd1, const char* rawName, uint8_t d8)
+void enqueueTextNameSanitized(uint8_t cmd1, const char* saneName, uint8_t d8)
 {
-    char sane[64];
-    CdText::sanitizeAscii(rawName, sane, sizeof(sane));
+    char trimmed[64];
     int total = 0;
-    while (sane[total] != '\0' && total < CDTEXT_D2_MAX_CHARS) total++;
-    sane[total] = '\0';
+    while (saneName[total] != '\0' && total < CDTEXT_D2_MAX_CHARS && total < (int)sizeof(trimmed) - 1) {
+        trimmed[total] = saneName[total];
+        total++;
+    }
+    trimmed[total] = '\0';
 
     uint8_t slots[TEXT_SLOTS];
     if (total == 0) {
-        buildTextSegment(sane, 0, false, slots);
+        buildTextSegment(trimmed, 0, false, slots);
         enqueueTextFrame(cmd1, slots, d8);
         return;
     }
-    int offset = buildTextSegment(sane, 0, false, slots);
-    enqueueTextFrame(cmd1, slots, d8);
+    // Dla 1..6 znakow: jedna ramka z markerem konca (00 01), bez pustej drugiej ramki.
+    // Dla 7..12 znakow: segmenty po 6 znakow z (02 00), a ostatni z (00 01).
+    int offset = 0;
     while ((total - offset) > 6) {
-        offset += buildTextSegment(sane, offset, false, slots);
+        offset += buildTextSegment(trimmed, offset, false, slots);
         enqueueTextFrame(cmd1, slots, d8);
     }
-    buildTextSegment(sane, offset, true, slots);
+    buildTextSegment(trimmed, offset, true, slots);
     enqueueTextFrame(cmd1, slots, d8);
+}
+
+void enqueueTextName(uint8_t cmd1, const char* rawName, uint8_t d8, bool stripTrackPrefix = true)
+{
+    char sane[64];
+    CdText::sanitizeAscii(rawName, sane, sizeof(sane), stripTrackPrefix);
+    enqueueTextNameSanitized(cmd1, sane, d8);
 }
 
 void enqueueDiscIndicator(uint8_t disc)
 {
-    // Pelna nazwa plyty w tym samym formacie co D2 (segmenty 6+6, first/last).
-    // Wczesniej szlo tylko 6 znakow jako pojedynczy segment „last” — radio
-    // przyjmowalo TRACK (D2), a DISC/CD (DA) zostawialo puste albo „TRACK”.
     char raw[64];
     discTextFor(disc, raw, sizeof(raw));
     char sane[64];
-    CdText::sanitizeAscii(raw, sane, sizeof(sane));
+    CdText::sanitizeAscii(raw, sane, sizeof(sane), /*stripTrackPrefix=*/false);
     if (sane[0] == '\0') {
         // OEM bez CD-TEXT: pusta DA z flagami 02 00 (jak sniff CDX-M670).
         uint8_t slots[TEXT_SLOTS] = {};
@@ -432,7 +439,7 @@ void enqueueDiscIndicator(uint8_t disc)
         enqueueTextFrame(0xDA, slots, (uint8_t)(disc & 0x0F));
         return;
     }
-    enqueueTextName(0xDA, sane, (uint8_t)(disc & 0x0F));
+    enqueueTextNameSanitized(0xDA, sane, (uint8_t)(disc & 0x0F));
 }
 
 bool textQueued() { return s_txQueue.countPriority(Tx::PRIO_CD_TEXT) > 0; }
@@ -464,9 +471,7 @@ bool enqueueTrackTextOnly()
 void enqueueDiscTextBlock(uint8_t disc)
 {
     if (textQueued()) s_txQueue.dropPriority(Tx::PRIO_CD_TEXT);
-    char raw[64];
-    discTextFor(disc, raw, sizeof(raw));
-    enqueueTextName(0xDA, raw, (uint8_t)(disc & 0x0F));
+    enqueueDiscIndicator(disc);
     enqueueTextEnd();
 }
 
@@ -477,7 +482,7 @@ void enqueueTextField8(bool isDisc, int field)
     if (isDisc) discTextFor(CdChanger::disk(), raw, sizeof(raw));
     else        trackTextNow(raw, sizeof(raw));
     char name[64];
-    CdText::sanitizeAscii(raw, name, sizeof(name));
+    CdText::sanitizeAscii(raw, name, sizeof(name), !isDisc);
     if (!CdText::fieldExists(name, field, CdText::FIELD8_CHARS)) return;
 
     uint8_t chars[CdText::FIELD8_CHARS];
@@ -1098,6 +1103,7 @@ void handleFrame(const Frame& f, unsigned long now)
             } else {
                 Serial.printf(">> Radio wlaczone (87 %02X)\n", c2);
                 s_radioAnnouncedOff = false;
+                CdChanger::wake();
             }
         } else if (fromMaster && c1 == 0xF0) {
             if (c2 == s_myAddr) {

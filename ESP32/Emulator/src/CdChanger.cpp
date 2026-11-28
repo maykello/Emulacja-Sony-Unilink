@@ -48,11 +48,13 @@ static unsigned long lastAudioSeek = 0;  // ostatni setTimeOffset podczas skanu
 
 // --- PAMIEC NIEULOTNA (NVS) ---
 static Preferences prefs;
+static portMUX_TYPE s_persistMux = portMUX_INITIALIZER_UNLOCKED;
 static uint8_t  lastSavedDisk   = 0;
 static uint8_t  lastSavedTrack  = 0;
 static uint32_t lastSavedSec    = 0;
 // Pozycja, od ktorej wznowimy odtwarzanie (po starcie albo po zatrzymaniu przez radio).
-static volatile uint32_t resumeSecOnBoot = 0;
+static volatile uint32_t resumeSecOnBoot   = 0;
+static uint32_t          pendingPersistSec = 0;
 static volatile bool persistPending = false;
 static bool alreadyAsleep  = false;
 static unsigned long lastPeriodicPersist = 0;
@@ -61,19 +63,18 @@ constexpr unsigned long PERIODIC_PERSIST_MS = 30000;
 // ============================================================
 // NVS
 // ============================================================
-static void doPersist(uint32_t sec = 0) {
-    persistPending = false;
-    if (currentDisk == lastSavedDisk && currentTrack == lastSavedTrack && sec == lastSavedSec) return;
+static void doPersist(uint8_t d, uint8_t t, uint32_t sec) {
+    if (d == lastSavedDisk && t == lastSavedTrack && sec == lastSavedSec) return;
     Diagnostics::recordNote("FLASH");
-    prefs.putUChar("disk", currentDisk);
-    prefs.putUChar("track", currentTrack);
+    prefs.putUChar("disk", d);
+    prefs.putUChar("track", t);
     prefs.putUInt("sec", sec);
     Diagnostics::recordNote("FLEND");
-    lastSavedDisk  = currentDisk;
-    lastSavedTrack = currentTrack;
+    lastSavedDisk  = d;
+    lastSavedTrack = t;
     lastSavedSec   = sec;
     Serial.printf("[NVS] Zapamietano: CD%d TR%d, sekunda=%lu\n",
-                  currentDisk, currentTrack, (unsigned long)sec);
+                  d, t, (unsigned long)sec);
 }
 
 static void loadLast() {
@@ -82,12 +83,13 @@ static void loadLast() {
     uint32_t s = prefs.getUInt("sec", 0);
     if (d < 1 || d > MAX_DISC) d = 1;
     if (t < 1) t = 1;
-    currentDisk  = d;
-    currentTrack = t;
-    resumeSecOnBoot = s;
-    lastSavedDisk  = d;
-    lastSavedTrack = t;
-    lastSavedSec   = s;
+    currentDisk       = d;
+    currentTrack      = t;
+    resumeSecOnBoot   = s;
+    pendingPersistSec = s;
+    lastSavedDisk     = d;
+    lastSavedTrack    = t;
+    lastSavedSec      = s;
     Serial.printf("[NVS] Wczytano ostatni utwor: CD%d TR%d, sekunda=%lu\n",
                   currentDisk, currentTrack, (unsigned long)resumeSecOnBoot);
 }
@@ -127,10 +129,15 @@ static void enterSeek(bool discChanged = false) {
     playBaseMs  = millis() - (unsigned long)startSec * 1000UL;
     needDisplayUpdate = true;
 
-    persistPending = true;  // zapamietamy wybor, gdy magistrala bedzie bezczynna
+    portENTER_CRITICAL(&s_persistMux);
+    pendingPersistSec = startSec;
+    persistPending    = true;  // zapamietamy wybor, gdy magistrala bedzie bezczynna
+    portEXIT_CRITICAL(&s_persistMux);
 
     if (audioPlayTrack(currentDisk, currentTrack, startSec)) {
-        resumeSecOnBoot = 0; // zuzyj dopiero gdy nosnik faktycznie przyjal zlecenie
+        portENTER_CRITICAL(&s_persistMux);
+        resumeSecOnBoot = 0; // zuzyj do startu dekodera; pendingPersistSec trzyma startSec dla NVS
+        portEXIT_CRITICAL(&s_persistMux);
     } else {
         Serial.printf("[Audio] Nosnik jeszcze niegotowy lub brak pliku CD%02d/%02d — czekam na USB...\n",
                       currentDisk, currentTrack);
@@ -199,7 +206,9 @@ void update(unsigned long now, bool radioEngaged, bool selected) {
     }
 
     // 0x40 -> [0x20] -> 0x00 (LoadingTrack -> [ChangedCd] -> Playing).
-    if (cdState == MechState::LoadingTrack &&
+    // Nie wychodzimy do Playing dopoki indeks USB nie jest gotowy (chyba ze wystapil blad).
+    const bool mediaReadyForPlay = audioIndexReady() || Diagnostics::hasError();
+    if (cdState == MechState::LoadingTrack && mediaReadyForPlay &&
         ((now - seekStartTime > LOAD_DURATION_MS && pollsInState > 0) ||
          (now - seekStartTime > 500))) {
         if (loadDiscChanged) {
@@ -211,7 +220,7 @@ void update(unsigned long now, bool radioEngaged, bool selected) {
             enterPlaying(now);
             Serial.println(">>> 40 -> 00 (Playing!)");
         }
-    } else if (cdState == MechState::ChangedCd &&
+    } else if (cdState == MechState::ChangedCd && mediaReadyForPlay &&
                ((now - seekStartTime > SEEK_DURATION_MS && pollsInState > 0) ||
                 (now - seekStartTime > 500))) {
         enterPlaying(now);
@@ -674,41 +683,66 @@ void sleep() {
     audioSetSeekCue(false);
     audioSetSeekMute(false);
     audioSetInfoSquelch(false);
+    uint32_t stopSec = 0;
     if (audioIsPlaying()) {
-        resumeSecOnBoot = audioGetCurrentTimeSec();
-    } else if (cdState == MechState::Playing) {
-        resumeSecOnBoot = (uint32_t)playMinutes * 60u + (uint32_t)playSeconds;
+        stopSec = audioGetCurrentTimeSec();
+    } else if (cdState == MechState::Playing || cdState == MechState::LoadingTrack ||
+               cdState == MechState::ChangedCd) {
+        stopSec = (uint32_t)playMinutes * 60u + (uint32_t)playSeconds;
+    } else {
+        stopSec = resumeSecOnBoot;
     }
-    persistPending = true;
+    portENTER_CRITICAL(&s_persistMux);
+    resumeSecOnBoot   = stopSec;
+    pendingPersistSec = stopSec;
+    persistPending    = true;
+    portEXIT_CRITICAL(&s_persistMux);
     audioStop();
     enterState(MechState::Init);
     initWaitTime = 0;
     needDisplayUpdate = false;
 }
 
-static uint32_t positionToPersist() {
-    return audioIsPlaying() ? audioGetCurrentTimeSec() : resumeSecOnBoot;
-}
-
 void servicePersist(bool flashWriteAllowed) {
     if (!flashWriteAllowed) return;
     const unsigned long now = millis();
+    uint8_t  d = 0, t = 0;
+    uint32_t sec = 0;
+    bool     shouldWrite = false;
+    bool     updateTimer = false;
+
+    portENTER_CRITICAL(&s_persistMux);
     if (persistPending) {
         persistPending = false;
-        doPersist(positionToPersist());
-        lastPeriodicPersist = now;
-        return;
+        d   = currentDisk;
+        t   = currentTrack;
+        sec = audioIsPlaying() ? audioGetCurrentTimeSec() : pendingPersistSec;
+        shouldWrite = true;
+        updateTimer = true;
+    } else if (cdState == MechState::Playing && audioIsPlaying() &&
+               now - lastPeriodicPersist > PERIODIC_PERSIST_MS) {
+        d   = currentDisk;
+        t   = currentTrack;
+        sec = audioGetCurrentTimeSec();
+        shouldWrite = true;
+        updateTimer = true;
     }
-    if (cdState == MechState::Playing && audioIsPlaying() &&
-        now - lastPeriodicPersist > PERIODIC_PERSIST_MS) {
-        lastPeriodicPersist = now;
-        doPersist(audioGetCurrentTimeSec());
-    }
+    portEXIT_CRITICAL(&s_persistMux);
+
+    if (updateTimer) lastPeriodicPersist = now;
+    if (shouldWrite) doPersist(d, t, sec);
 }
 
 void persistNow() {
+    uint8_t  d = 0, t = 0;
+    uint32_t sec = 0;
+    portENTER_CRITICAL(&s_persistMux);
     persistPending = false;
-    doPersist(positionToPersist());
+    d   = currentDisk;
+    t   = currentTrack;
+    sec = audioIsPlaying() ? audioGetCurrentTimeSec() : pendingPersistSec;
+    portEXIT_CRITICAL(&s_persistMux);
+    doPersist(d, t, sec);
 }
 
 void wake() {
@@ -778,7 +812,7 @@ NextTrackResult modelNextTrack(PlayModes modes, uint8_t disc, uint8_t track,
                 result.nextTrack = track + 1;
             } else {
                 uint8_t nextNonEmpty = audioFindNextNonEmptyDisc(disc);
-                if (nextNonEmpty != 0) {
+                if (nextNonEmpty > disc) {
                     result.nextDisc = nextNonEmpty;
                     result.nextTrack = 1;
                 }

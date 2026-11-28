@@ -91,6 +91,9 @@ void audioLoop();
 
 // Ponowne skanowanie folderów (np. po podpięciu pendrive'a).
 void audioRescan();
+// Zapis odroczonego indeksu do LittleFS (wywoływać wyłącznie przy wyłączonym radiu,
+// poza oknem discovery).
+void audioSaveIndexIfPending();
 
 // Ustaw głośność (0..21).
 void audioSetVolume(uint8_t vol);
